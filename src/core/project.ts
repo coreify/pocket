@@ -65,7 +65,7 @@ function findMarkedRoot(start: string): string | undefined {
 
 export function locateRoot(cwd: string): string {
   const gitRoot = git(cwd, ["rev-parse", "--show-toplevel"])?.trim();
-  return realpathSync(gitRoot || findMarkedRoot(cwd) || cwd);
+  return realpathSync.native(gitRoot || findMarkedRoot(cwd) || cwd);
 }
 
 export function findProject(cwd: string): Project {
@@ -171,7 +171,7 @@ function safeTarget(root: string, path: string): string {
   const target = resolve(root, path);
   let existing = dirname(target);
   while (!existsSync(existing)) existing = dirname(existing);
-  const real = realpathSync(existing);
+  const real = realpathSync.native(existing);
   if (real !== root && !real.startsWith(root + sep))
     throw new EnvlyError(
       `Refusing to write "${path}", because it leads outside this project.`
@@ -204,5 +204,5 @@ export function findUnignored(root: string, paths: string[]): string[] {
 }
 
 export function folderInProject(root: string, cwd: string): string {
-  return relative(root, realpathSync(cwd)).split(sep).join("/");
+  return relative(root, realpathSync.native(cwd)).split(sep).join("/");
 }
