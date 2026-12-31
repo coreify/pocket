@@ -45,7 +45,7 @@ export function reportWritten(
   );
   if (result.rivals > 0) {
     console.warn(
-      `Warning: another device saved version ${result.version} at the same time. Run "envly history" to compare them.`
+      `Warning: another device saved version ${result.version} at the same time. Run "pocket history" to compare them.`
     );
   }
   warnUnignored(session.project.root, result.paths);

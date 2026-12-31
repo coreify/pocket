@@ -17,7 +17,7 @@ function writeTemporary(path: string, content: string | Uint8Array): string {
   mkdirSync(dirname(path), { recursive: true });
   const temporary = join(
     dirname(path),
-    `.envly-tmp-${randomBytes(6).toString("hex")}`
+    `.pocket-tmp-${randomBytes(6).toString("hex")}`
   );
   const descriptor = openSync(temporary, "wx", 0o600);
   try {

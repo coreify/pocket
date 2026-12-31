@@ -1,4 +1,4 @@
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { runProcess } from "./process";
 import { mapLimited } from "./run-limited";
 import type { DeployTarget, Variables } from "../types";
@@ -32,8 +32,8 @@ export function findTarget(name: string | undefined): DeployTargetName {
   if (name && Object.hasOwn(DEPLOY_TARGETS, name)) {
     return name as DeployTargetName;
   }
-  throw new EnvlyError(
-    name ? `envly cannot deploy to "${name}".` : "Say where to deploy.",
+  throw new PocketError(
+    name ? `pocket cannot deploy to "${name}".` : "Say where to deploy.",
     `Choose one of: ${Object.keys(DEPLOY_TARGETS).join(", ")}`
   );
 }

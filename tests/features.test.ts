@@ -68,8 +68,8 @@ describe.concurrent("features", () => {
     });
     expect(existing.output).toBe("from-shell\n");
     const hidden = await laptop.run(
-      ["run", ...printVariable("ENVLY_RECOVERY_KEY")],
-      { ENVLY_RECOVERY_KEY: "x" }
+      ["run", ...printVariable("POCKET_RECOVERY_KEY")],
+      { POCKET_RECOVERY_KEY: "x" }
     );
     expect(hidden.output).toBe("none\n");
     const failed = await laptop.run([
@@ -146,7 +146,7 @@ describe.concurrent("features", () => {
     laptop.write(".env", "API_KEY=friendly-secret\n");
     laptop.write(".env.production", "API_KEY=production-secret\n");
     const friend = new Device(base, "friend");
-    const file = join(friend.folder, "app.envly-share");
+    const file = join(friend.folder, "app.pocket-share");
     const shared = await laptop.ok("share", "--file", ".env", "--out", file);
     const passphrase = /Passphrase: (\S+)/.exec(shared)![1]!;
     expect(readFileSync(file, "utf8")).not.toMatch(/API_KEY|friendly/);
@@ -164,7 +164,7 @@ describe.concurrent("features", () => {
     expect(existsSync(join(friend.folder, ".env.production"))).toBe(false);
 
     const id = (await friend.ok("id")).trim();
-    const second = join(friend.folder, "second.envly-share");
+    const second = join(friend.folder, "second.pocket-share");
     laptop.write(".env", "API_KEY=changed\n");
     await laptop.ok("share", id, "--out", second);
     await laptop.fails(/another device/, "accept", second, "--yes");
@@ -180,7 +180,7 @@ describe.concurrent("features", () => {
     mkdirSync(team);
     const setup = ["setup", "--vault", "work", "--storage", team];
     const created = await laptop.ok(...setup, "--new");
-    const key = /ENVLY(-[0-9A-Z]{4}){9}/.exec(created)![0];
+    const key = /POCKET(-[0-9A-Z]{4}){9}/.exec(created)![0];
     laptop.write(".env", "A=team\n");
     await laptop.ok("push", "--vault", "work");
     laptop.write(".env", "A=team2\n");
@@ -188,7 +188,7 @@ describe.concurrent("features", () => {
     expect(await laptop.ok("vaults")).toMatch(/personal \(default\).*\nwork /);
     await desktop.fails(/Nothing is saved yet/, "pull");
     await desktop.fails(/no vault named "work"/, "pull", "--vault", "work");
-    const joined = await desktop.run(setup, { ENVLY_RECOVERY_KEY: key });
+    const joined = await desktop.run(setup, { POCKET_RECOVERY_KEY: key });
     expect(joined.code, joined.output).toBe(0);
     await desktop.ok("pull", "--vault", "work");
     expect(desktop.read(".env")).toBe("A=team2\n");
@@ -204,7 +204,7 @@ describe.concurrent("features", () => {
     await desktop.ok("pull");
     const before = storedFiles(storage).sort();
     const rotated = await laptop.ok("rotate", "--yes");
-    const next = /ENVLY(-[0-9A-Z]{4}){9}/.exec(rotated)![0];
+    const next = /POCKET(-[0-9A-Z]{4}){9}/.exec(rotated)![0];
     expect(next).not.toBe(key);
     const after = storedFiles(storage).sort();
     expect(after).toHaveLength(before.length);
@@ -216,9 +216,9 @@ describe.concurrent("features", () => {
     await laptop.ok("restore", "1");
     await desktop.fails(/changed on another device/, "pull");
     const setup = ["setup", "--storage", cloud];
-    const refused = await desktop.run(setup, { ENVLY_RECOVERY_KEY: key });
+    const refused = await desktop.run(setup, { POCKET_RECOVERY_KEY: key });
     expect(refused.output).toMatch(/different vault/);
-    await desktop.run(setup, { ENVLY_RECOVERY_KEY: next });
+    await desktop.run(setup, { POCKET_RECOVERY_KEY: next });
     await desktop.ok("pull", "--force");
     expect(desktop.read(".env")).toBe("A=3\n");
   });
@@ -252,7 +252,7 @@ describe.concurrent("features", () => {
     laptop.write(".env", "A=4\n");
     expect(await laptop.ok("push")).toMatch(/version 4/);
     await laptop.ok("forget", "--yes");
-    expect(readdirSync(join(next, "Envly", "projects"))).toEqual([]);
+    expect(readdirSync(join(next, "Pocket", "projects"))).toEqual([]);
     expect(laptop.read(".env")).toBe("A=4\n");
     expect(await laptop.ok("push")).toMatch(/version 1/);
   });
@@ -291,7 +291,7 @@ describe.concurrent("features", () => {
     await laptop.ok("hook");
     await laptop.ok("hook");
     const hook = join(laptop.folder, ".git/hooks/pre-commit");
-    expect(readFileSync(hook, "utf8")).toMatch(/envly scan --staged/);
+    expect(readFileSync(hook, "utf8")).toMatch(/pocket scan --staged/);
     writeFileSync(hook, "#!/bin/sh\n");
     await laptop.fails(/already has a pre-commit hook/, "hook");
   });
@@ -312,7 +312,11 @@ describe.concurrent("features", () => {
     await laptop.ok("push");
     const child = spawn(NODE, [CLI, "watch", "--interval", "0.1"], {
       cwd: desktop.folder,
-      env: { ...process.env, ENVLY_HOME: desktop.home, ENVLY_KEY_STORE: "file" }
+      env: {
+        ...process.env,
+        POCKET_HOME: desktop.home,
+        POCKET_KEY_STORE: "file"
+      }
     });
     context.onTestFinished(() => void child.kill("SIGKILL"));
     let output = "";
@@ -413,7 +417,7 @@ describe.concurrent("features", () => {
     await desktop.fails(/not set up on this device/, "pull");
     expect(storedFiles(storage)).toHaveLength(2);
     const again = await desktop.run(["setup", "--storage", cloud], {
-      ENVLY_RECOVERY_KEY: key
+      POCKET_RECOVERY_KEY: key
     });
     expect(again.code, again.output).toBe(0);
     await desktop.ok("pull");

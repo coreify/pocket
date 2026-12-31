@@ -131,7 +131,7 @@ jobs:
 
           {
             printf "## What's Changed\n\n%s\n\n" "$changes"
-            printf '## Install\n\n```bash\n%s\n```\n\n' "npm install -g @coreify/envly"
+            printf '## Install\n\n```bash\n%s\n```\n\n' "npm install -g @coreify/pocket"
             printf '**Full changelog:** %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commits/v$VERSION"
           } > "$RUNNER_TEMP/notes.md"
 

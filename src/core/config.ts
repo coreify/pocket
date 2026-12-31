@@ -8,20 +8,20 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { readJson, writeAtomic, writeJson } from "./files";
 import type { CheckoutState, Config, VaultConfig } from "../types";
 
 export const DEFAULT_VAULT = "personal";
 const VAULT_NAME = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
-export function envlyHome(): string {
-  return process.env.ENVLY_HOME ?? join(homedir(), ".envly");
+export function pocketHome(): string {
+  return process.env.POCKET_HOME ?? join(homedir(), ".pocket");
 }
 
 export function assertVaultName(name: string): void {
   if (!VAULT_NAME.test(name) || name === "constructor") {
-    throw new EnvlyError(
+    throw new PocketError(
       `"${name}" is not a valid vault name.`,
       "Use lowercase letters, digits and dashes, like work."
     );
@@ -35,9 +35,9 @@ export function readConfig(home: string): Config | undefined {
 export function requireConfig(home: string): Config {
   const config = readConfig(home);
   if (!config) {
-    throw new EnvlyError(
-      "envly is not set up on this device yet.",
-      'Run "envly setup" first.'
+    throw new PocketError(
+      "pocket is not set up on this device yet.",
+      'Run "pocket setup" first.'
     );
   }
   return config;
@@ -48,9 +48,9 @@ export function findVaultConfig(config: Config, name: string): VaultConfig {
     ? config.vaults[name]
     : undefined;
   if (!vault) {
-    throw new EnvlyError(
+    throw new PocketError(
       `There is no vault named "${name}" on this device.`,
-      `Run "envly setup --vault ${name}" to add it.`
+      `Run "pocket setup --vault ${name}" to add it.`
     );
   }
   return vault;

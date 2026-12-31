@@ -11,7 +11,7 @@ import {
   setVariable,
   unsetVariable
 } from "../../core/dotenv";
-import { EnvlyError } from "../../core/errors";
+import { PocketError } from "../../core/errors";
 import { EXPORT_FORMATS, exportVariables } from "../../core/generate";
 import {
   folderInProject,
@@ -42,7 +42,7 @@ function chooseLocalFile(context: Context): { root: string; path: string } {
   const name = file ?? (env ? `.env.${env}` : ".env");
   const path = folder ? `${folder}/${name}` : name;
   if (!isEnvPath(path)) {
-    throw new EnvlyError(`${name} is not an env file envly can change.`);
+    throw new PocketError(`${name} is not an env file pocket can change.`);
   }
   return { root, path };
 }
@@ -51,7 +51,7 @@ function pickVariables(variables: Variables, list: string): Variables {
   const names = list.split(",").map((name) => name.trim());
   const missing = names.filter((name) => !variables.has(name));
   if (missing.length > 0) {
-    throw new EnvlyError(
+    throw new PocketError(
       `These variables are not saved: ${missing.join(", ")}`
     );
   }
@@ -83,14 +83,14 @@ async function changeFile(
   }
   const next = change(readTarget(root, path)?.toString() ?? "");
   writeTargets(root, new Map([[path, Buffer.from(next)]]));
-  return `${path}. Run "envly push" to save it.`;
+  return `${path}. Run "pocket push" to save it.`;
 }
 
 export const run: Command = async (context) => {
   if (context.rest.length === 0) {
-    throw new EnvlyError(
+    throw new PocketError(
       "Put the command after two dashes.",
-      "For example: envly run -- npm run dev"
+      "For example: pocket run -- npm run dev"
     );
   }
   const { variables } = await loadVariables(context, true);
@@ -104,12 +104,12 @@ export const get: Command = async (context) => {
   const name = requireArgument(
     context,
     "Say which variable to print.",
-    "envly get API_KEY"
+    "pocket get API_KEY"
   );
   const { root, path } = chooseLocalFile(context);
   const value = parseDotenv(await readText(context, path, root)).get(name);
   if (value === undefined) {
-    throw new EnvlyError(`${name} is not in ${path}.`);
+    throw new PocketError(`${name} is not in ${path}.`);
   }
   console.log(value);
 };
@@ -118,7 +118,7 @@ export const set: Command = async (context) => {
   const input = requireArgument(
     context,
     "Say which variable to set.",
-    "envly set API_KEY"
+    "pocket set API_KEY"
   );
   const separator = input.indexOf("=");
   const name = separator < 0 ? input : input.slice(0, separator);
@@ -140,14 +140,14 @@ export const unset: Command = async (context) => {
   const name = requireArgument(
     context,
     "Say which variable to remove.",
-    "envly unset API_KEY"
+    "pocket unset API_KEY"
   );
   const { path } = chooseLocalFile(context);
   const place = await changeFile(
     context,
     (text) => {
       if (!parseDotenv(text).has(name)) {
-        throw new EnvlyError(`${name} is not in ${path}.`);
+        throw new PocketError(`${name} is not in ${path}.`);
       }
       return unsetVariable(text, name);
     },
@@ -160,7 +160,7 @@ export const use: Command = async (context) => {
   const name = requireArgument(
     context,
     "Say which env file to use.",
-    "envly use staging"
+    "pocket use staging"
   );
   const session = await openSession(context);
   const { root } = session.project;
@@ -172,7 +172,7 @@ export const use: Command = async (context) => {
   const saved = (await readLatest(session))?.files;
   const content = local.get(source) ?? saved?.get(source);
   if (!content) {
-    throw new EnvlyError(`There is no ${source} here or in your vault.`);
+    throw new PocketError(`There is no ${source} here or in your vault.`);
   }
   const current = readTarget(root, target);
   const copies = [
@@ -189,8 +189,8 @@ export const use: Command = async (context) => {
 export const exportCommand: Command = async (context) => {
   const format = context.options.format as ExportFormat;
   if (!EXPORT_FORMATS.includes(format)) {
-    throw new EnvlyError(
-      `envly cannot export as "${format}".`,
+    throw new PocketError(
+      `pocket cannot export as "${format}".`,
       `Choose one of: ${EXPORT_FORMATS.join(", ")}`
     );
   }
@@ -204,9 +204,9 @@ async function chooseEnvironment(
 ): Promise<string | undefined> {
   if (context.options.env || !needed) return context.options.env;
   if (!context.interactive) {
-    throw new EnvlyError(
+    throw new PocketError(
       "Choose an environment with --env.",
-      "For example: envly deploy vercel --env production"
+      "For example: pocket deploy vercel --env production"
     );
   }
   return answered(
@@ -229,7 +229,7 @@ export const deploy: Command = async (context) => {
     : context;
   const { variables, paths, source } = await loadVariables(chosen, false);
   const { ready, skipped } = splitDeployable(target, variables);
-  if (ready.size === 0) throw new EnvlyError("There is nothing to send.");
+  if (ready.size === 0) throw new PocketError("There is nothing to send.");
   const place = env ? `${label} (${env})` : label;
   console.log(
     `From ${paths.join(", ")} in ${source}: ${[...ready.keys()].join(", ")}`

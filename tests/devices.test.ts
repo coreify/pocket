@@ -124,7 +124,7 @@ describe.concurrent("two devices", () => {
     const ids = history.match(/000002-[0-9a-f]{12}/g)!;
     expect(ids.length).toBe(2);
     await laptop.fails(/Two devices saved/, "restore", "2");
-    await laptop.ok("restore", rival.replace(".envly", ""));
+    await laptop.ok("restore", rival.replace(".pocket", ""));
     expect(laptop.read(".env")).toBe("A=desktop\n");
     expect(await desktop.ok("pull", "--force")).toMatch(/same time/);
   });
@@ -158,17 +158,17 @@ describe.concurrent("two devices", () => {
     const { base, cloud, laptop, key, storage } = await connect(context);
     const phone = new Device(base, "phone");
     const join1 = await phone.run(["setup", "--storage", cloud], {
-      ENVLY_RECOVERY_KEY: `${key.slice(0, -1)}${key.endsWith("0") ? "1" : "0"}`
+      POCKET_RECOVERY_KEY: `${key.slice(0, -1)}${key.endsWith("0") ? "1" : "0"}`
     });
     expect(join1.output).toMatch(/typo/);
     const other = join(base, "other");
     mkdirSync(other);
     await phone.fails(/No vault was found/, "setup", "--storage", other);
-    const second = /ENVLY(-[0-9A-Z]{4}){9}/.exec(
+    const second = /POCKET(-[0-9A-Z]{4}){9}/.exec(
       await phone.ok("setup", "--storage", other, "--new")
     )![0];
     const join2 = await phone.run(["setup", "--storage", cloud], {
-      ENVLY_RECOVERY_KEY: second
+      POCKET_RECOVERY_KEY: second
     });
     expect(join2.output).toMatch(/different vault/);
     await phone.fails(/already a vault/, "setup", "--storage", cloud, "--new");
@@ -189,7 +189,9 @@ describe.concurrent("two devices", () => {
   it("projects without a remote, tracked files and symlinks are handled", async (context) => {
     const { base, cloud, key } = await connect(context);
     const loose = new Device(base, "loose", "");
-    await loose.run(["setup", "--storage", cloud], { ENVLY_RECOVERY_KEY: key });
+    await loose.run(["setup", "--storage", cloud], {
+      POCKET_RECOVERY_KEY: key
+    });
     loose.write(".env", "A=1\n");
     await loose.fails(/no git remote/, "push");
     await loose.ok("init", "my notes");
@@ -211,10 +213,10 @@ describe.concurrent("two devices", () => {
     const { laptop, base } = await connect(context);
     const fresh = new Device(base, "fresh");
     await fresh.fails(/not set up on this device/, "push");
-    await laptop.fails(/not an envly command/, "toString");
+    await laptop.fails(/not a pocket command/, "toString");
     await laptop.fails(/only shown in a terminal/, "recovery-key");
     await laptop.fails(/Nothing is saved yet/, "pull");
-    expect(await laptop.ok("--help")).toMatch(/envly setup/);
+    expect(await laptop.ok("--help")).toMatch(/pocket setup/);
     expect(await laptop.ok("--version")).toMatch(/^\d+\.\d+\.\d+\n$/);
   });
 });

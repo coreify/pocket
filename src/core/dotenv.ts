@@ -1,4 +1,4 @@
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import type { Variables } from "../types";
 
 const ASSIGNMENT =
@@ -34,14 +34,14 @@ export function formatValue(value: string): string {
   if (!value.includes("'")) return `'${value}'`;
   if (!value.includes('"') && !/\\[nr]/.test(value)) return `"${value}"`;
   if (!value.includes("`")) return `\`${value}\``;
-  throw new EnvlyError(
+  throw new PocketError(
     "This value uses every kind of quote, so it cannot be written to an env file."
   );
 }
 
 export function assertName(name: string): void {
   if (!NAME.test(name)) {
-    throw new EnvlyError(
+    throw new PocketError(
       `"${name}" is not a valid variable name.`,
       "Use letters, digits and underscores, like API_KEY."
     );

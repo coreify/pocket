@@ -12,14 +12,14 @@ function commandsIn(text: string, pattern: RegExp): string[] {
 
 describe("documentation", () => {
   const readme = read("README.md");
-  const help = commandsIn(read("src/cli/help.ts"), /^ {2}envly ([\w-]+)/gm);
+  const help = commandsIn(read("src/cli/help.ts"), /^ {2}pocket ([\w-]+)/gm);
 
   it("finds the commands", () => {
     expect(help.length).toBeGreaterThanOrEqual(30);
   });
 
   it("lists every command in the README table", () => {
-    const table = commandsIn(readme, /^\| `envly ([\w-]+)/gm);
+    const table = commandsIn(readme, /^\| `pocket ([\w-]+)/gm);
     expect(table.sort()).toEqual([...help].sort());
   });
 
@@ -31,7 +31,7 @@ describe("documentation", () => {
   });
 
   it("never mentions a command that does not exist", () => {
-    for (const command of commandsIn(readme, /`envly ([a-z][\w-]*)/g)) {
+    for (const command of commandsIn(readme, /`pocket ([a-z][\w-]*)/g)) {
       expect(help).toContain(command);
     }
   });

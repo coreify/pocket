@@ -126,7 +126,7 @@ export const status: Command = async (context) => {
   printChanges(changes);
   if (behind) {
     console.log(
-      '\nThe saved version is newer than your last sync. Run "envly pull".'
+      '\nThe saved version is newer than your last sync. Run "pocket pull".'
     );
   }
 };
@@ -209,7 +209,7 @@ export const diff: Command = async (context) => {
   const from = requireArgument(
     context,
     "Say which version to compare.",
-    "envly diff 3"
+    "pocket diff 3"
   );
   const session = await openSession(context);
   const older = await findVersion(session, from);
@@ -227,7 +227,7 @@ export const restore: Command = async (context) => {
   const wanted = requireArgument(
     context,
     "Say which version to restore.",
-    "envly restore 3"
+    "pocket restore 3"
   );
   const session = await openSession(context);
   const result = await restoreFiles(session, wanted, (paths) =>
@@ -236,7 +236,7 @@ export const restore: Command = async (context) => {
   reportWritten(session, result, "Restored");
   if (result && result.written.length > 0) {
     console.log(
-      'Run "envly push" to make this the current version on your other devices.'
+      'Run "pocket push" to make this the current version on your other devices.'
     );
   }
 };

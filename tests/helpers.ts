@@ -15,7 +15,7 @@ import { expect } from "vitest";
 import type { TestContext } from "vitest";
 
 export const CLI =
-  process.env.ENVLY_CLI ?? resolve(import.meta.dirname, "../dist/cli.js");
+  process.env.POCKET_CLI ?? resolve(import.meta.dirname, "../dist/cli.js");
 
 export interface Result {
   code: number;
@@ -47,8 +47,8 @@ export class Device {
 
   environment(): Record<string, string> {
     return {
-      ENVLY_HOME: this.home,
-      ENVLY_KEY_STORE: "file",
+      POCKET_HOME: this.home,
+      POCKET_KEY_STORE: "file",
       NO_COLOR: "1",
       ...this.extra
     };
@@ -99,7 +99,7 @@ export class Device {
 }
 
 export function createFolder({ onTestFinished }: TestContext): string {
-  const base = realpathSync(mkdtempSync(join(tmpdir(), "envly-test-")));
+  const base = realpathSync(mkdtempSync(join(tmpdir(), "pocket-test-")));
   onTestFinished(() => rmSync(base, { recursive: true, force: true }));
   return base;
 }
@@ -111,12 +111,12 @@ export async function connect(context: TestContext) {
   const laptop = new Device(base, "laptop");
   const desktop = new Device(base, "desktop", "https://github.com/kiron/app");
   const created = await laptop.ok("setup", "--storage", cloud, "--new");
-  const key = /ENVLY(-[0-9A-Z]{4}){9}/.exec(created)![0];
+  const key = /POCKET(-[0-9A-Z]{4}){9}/.exec(created)![0];
   const joined = await desktop.run(["setup", "--storage", cloud], {
-    ENVLY_RECOVERY_KEY: key
+    POCKET_RECOVERY_KEY: key
   });
   expect(joined.code, joined.output).toBe(0);
-  return { base, cloud, laptop, desktop, key, storage: join(cloud, "Envly") };
+  return { base, cloud, laptop, desktop, key, storage: join(cloud, "Pocket") };
 }
 
 export function storedFiles(storage: string): string[] {

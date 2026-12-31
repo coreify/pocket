@@ -1,50 +1,50 @@
-export const HELP = `envly - your .env files on every device, encrypted, through your own cloud drive
+export const HELP = `pocket - your .env files on every device, encrypted, through your own cloud drive
 
 Sync
-  envly setup                 Connect this device to your storage
-  envly push                  Save this project's env files
-  envly pull                  Bring this project's env files here
-  envly watch                 Keep this folder in sync while you work
-  envly status                Show what differs, by name and never by value
-  envly list                  List every saved project
+  pocket setup                Connect this device to your storage
+  pocket push                 Save this project's env files
+  pocket pull                 Bring this project's env files here
+  pocket watch                Keep this folder in sync while you work
+  pocket status               Show what differs, by name and never by value
+  pocket list                 List every saved project
 
 History
-  envly history [NAME]        List saved versions, or when one variable changed
-  envly diff <from> [to]      Compare two saved versions by name
-  envly restore <version>     Bring back an older version
-  envly stale                 List variables that have not changed for a long time
+  pocket history [NAME]       List saved versions, or when one variable changed
+  pocket diff <from> [to]     Compare two saved versions by name
+  pocket restore <version>    Bring back an older version
+  pocket stale                List variables that have not changed for a long time
 
 Use
-  envly run -- <command>      Run a command with your variables, without a .env file
-  envly get <NAME>            Print one variable
-  envly set <NAME>            Set one variable, typed privately
-  envly unset <NAME>          Remove one variable
-  envly use <name>            Copy .env.<name> to .env
-  envly export                Print variables as dotenv, json, shell, docker or yaml
-  envly deploy <target>       Send variables to vercel, github or cloudflare
+  pocket run -- <command>     Run a command with your variables, without a .env file
+  pocket get <NAME>           Print one variable
+  pocket set <NAME>           Set one variable, typed privately
+  pocket unset <NAME>         Remove one variable
+  pocket use <name>           Copy .env.<name> to .env
+  pocket export               Print variables as dotenv, json, shell, docker or yaml
+  pocket deploy <target>      Send variables to vercel, github or cloudflare
 
 Share
-  envly share [id]            Make an encrypted file of this project for a friend
-  envly accept <file>         Open a file someone shared with you
-  envly id                    Show your sharing id
+  pocket share [id]           Make an encrypted file of this project for a friend
+  pocket accept <file>        Open a file someone shared with you
+  pocket id                   Show your sharing id
 
 Check
-  envly check                 Find variables that .env.example lists and you lack
-  envly example               Add missing names to .env.example, without values
-  envly types                 Print TypeScript types for process.env
-  envly scan                  Look for your secrets in files git tracks
-  envly hook                  Scan before every commit
-  envly doctor                Check this device and project for problems
+  pocket check                Find variables that .env.example lists and you lack
+  pocket example              Add missing names to .env.example, without values
+  pocket types                Print TypeScript types for process.env
+  pocket scan                 Look for your secrets in files git tracks
+  pocket hook                 Scan before every commit
+  pocket doctor               Check this device and project for problems
 
 Manage
-  envly init [name]           Name a project that has no git remote
-  envly rename <old name>     Move saved versions to this project's new name
-  envly forget [project]      Delete a project's saved versions
-  envly vaults                List the vaults on this device
-  envly disconnect [vault]    Remove a vault from this device
-  envly move <storage>        Copy your vault to another folder or remote
-  envly rotate                Replace the recovery key and encrypt everything again
-  envly recovery-key          Show your recovery key again
+  pocket init [name]          Name a project that has no git remote
+  pocket rename <old name>    Move saved versions to this project's new name
+  pocket forget [project]     Delete a project's saved versions
+  pocket vaults               List the vaults on this device
+  pocket disconnect [vault]   Remove a vault from this device
+  pocket move <storage>       Copy your vault to another folder or remote
+  pocket rotate               Replace the recovery key and encrypt everything again
+  pocket recovery-key         Show your recovery key again
 
 Options
   -m, --note <text>           Add a note to a push or a shared file

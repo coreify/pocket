@@ -5,7 +5,7 @@ import {
   Encrypter,
   identityToRecipient
 } from "age-encryption";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { isEnvPath } from "./project";
 import type { LocalFiles, SharedBundle } from "../types";
 
@@ -22,9 +22,9 @@ export function createPassphrase(): string {
 
 export function assertRecipient(recipient: string): void {
   if (!/^age1[0-9a-z]{58}$/.test(recipient)) {
-    throw new EnvlyError(
-      "That is not an envly sharing id.",
-      'Ask your friend to run "envly id" and send you the result.'
+    throw new PocketError(
+      "That is not a pocket sharing id.",
+      'Ask your friend to run "pocket id" and send you the result.'
     );
   }
 }
@@ -67,7 +67,7 @@ export function needsPassphrase(sealed: string): boolean {
     const header = Buffer.from(armor.decode(sealed)).toString("latin1");
     return header.startsWith("age-encryption.org/v1\n-> scrypt ");
   } catch {
-    throw new EnvlyError("That is not a file shared with envly.");
+    throw new PocketError("That is not a file shared with pocket.");
   }
 }
 
@@ -82,10 +82,10 @@ export async function openBundle(
   try {
     text = await decrypter.decrypt(armor.decode(sealed), "text");
   } catch {
-    throw new EnvlyError(
+    throw new PocketError(
       "This shared file could not be opened.",
       "identity" in access
-        ? "It was made for another device. Ask for a new one with your envly id."
+        ? "It was made for another device. Ask for a new one with your pocket id."
         : "Check the passphrase and try again."
     );
   }
@@ -95,8 +95,8 @@ export async function openBundle(
     Array.isArray(bundle.files) &&
     bundle.files.every((file) => isEnvPath(file.path));
   if (!valid) {
-    throw new EnvlyError(
-      "This shared file has contents envly does not accept."
+    throw new PocketError(
+      "This shared file has contents pocket does not accept."
     );
   }
   return bundle;

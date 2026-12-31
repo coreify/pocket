@@ -1,12 +1,12 @@
 import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { RCLONE_PREFIX } from "./rclone";
 import { isFolder } from "./store";
 import type { StorageOption } from "../types";
 
-const FOLDER = "Envly";
+const FOLDER = "Pocket";
 
 function macCloudFolders(home: string): StorageOption[] {
   const parent = join(home, "Library", "CloudStorage");
@@ -61,7 +61,7 @@ function resolveRemote(input: string): string {
   const remote = input.slice(RCLONE_PREFIX.length);
   const match = /^([^-:\s][^:]*:)(.*)$/.exec(remote);
   if (!match) {
-    throw new EnvlyError(
+    throw new PocketError(
       "That is not an rclone remote.",
       "Use rclone:<remote>:<folder>, for example rclone:gdrive:Apps"
     );
@@ -79,6 +79,6 @@ export function resolveStorage(input: string): string {
   const path = resolve(expanded);
   const storage = basename(path) === FOLDER ? path : join(path, FOLDER);
   if (!isFolder(dirname(storage)))
-    throw new EnvlyError(`The folder ${dirname(storage)} does not exist.`);
+    throw new PocketError(`The folder ${dirname(storage)} does not exist.`);
   return storage;
 }

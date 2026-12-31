@@ -8,11 +8,11 @@ import {
   realpathSync
 } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { readJson, writeAtomic, writeJson } from "./files";
 import type { Project, LocalFiles } from "../types";
 
-const MARKER = ".envly.json";
+const MARKER = ".pocket.json";
 const ENV_NAME = /^\.env(\.[\w.-]+)?$/;
 const PUBLIC_NAME = /\.(example|sample|template|dist|defaults?)$/;
 const SKIPPED_FOLDERS = new Set([
@@ -77,9 +77,9 @@ export function findProject(cwd: string): Project {
       ? named
       : remote && normalizeRemote(remote);
   if (!id)
-    throw new EnvlyError(
-      "envly cannot tell which project this is, because it has no git remote.",
-      'Run "envly init <name>" and use the same name on your other devices.'
+    throw new PocketError(
+      "pocket cannot tell which project this is, because it has no git remote.",
+      'Run "pocket init <name>" and use the same name on your other devices.'
     );
   return {
     id,
@@ -103,7 +103,7 @@ export function nameProject(
 ): { root: string; name: string } {
   const root = locateRoot(cwd);
   const chosen = (name ?? basename(root)).trim();
-  if (!chosen) throw new EnvlyError("The project name cannot be empty.");
+  if (!chosen) throw new PocketError("The project name cannot be empty.");
   writeJson(join(root, MARKER), { project: chosen });
   return { root, name: chosen };
 }
@@ -155,7 +155,7 @@ export function readLocalFiles(root: string): {
     .sort()) {
     const content = readFileSync(join(root, path));
     if (content.length > MAX_FILE_BYTES)
-      throw new EnvlyError(
+      throw new PocketError(
         `${path} is larger than 1 MB, so it does not look like an env file.`
       );
     files.set(path, content);
@@ -165,7 +165,7 @@ export function readLocalFiles(root: string): {
 
 function safeTarget(root: string, path: string): string {
   if (!isEnvPath(path))
-    throw new EnvlyError(
+    throw new PocketError(
       `Refusing to write "${path}", because it is not an env file inside this project.`
     );
   const target = resolve(root, path);
@@ -173,12 +173,12 @@ function safeTarget(root: string, path: string): string {
   while (!existsSync(existing)) existing = dirname(existing);
   const real = realpathSync.native(existing);
   if (real !== root && !real.startsWith(root + sep))
-    throw new EnvlyError(
+    throw new PocketError(
       `Refusing to write "${path}", because it leads outside this project.`
     );
   if (lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink())
-    throw new EnvlyError(
-      `${path} is a symbolic link, so envly will not replace it.`
+    throw new PocketError(
+      `${path} is a symbolic link, so pocket will not replace it.`
     );
   return target;
 }

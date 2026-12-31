@@ -1,5 +1,5 @@
 import { spawn } from "cross-spawn";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 
 export interface ProcessResult {
   code: number;
@@ -31,7 +31,7 @@ export function runProcess(
     child.on("error", (error: NodeJS.ErrnoException) => {
       reject(
         error.code === "ENOENT"
-          ? new EnvlyError(
+          ? new PocketError(
               `${command} is not installed, or is not on your PATH.`
             )
           : error

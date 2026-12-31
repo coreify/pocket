@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 const MASTER_BYTES = 20;
@@ -35,7 +35,7 @@ function fromBase32(body: string): Uint8Array {
 
 function checksum(master: Uint8Array): string {
   const digest = createHash("sha256")
-    .update("envly-recovery-key")
+    .update("pocket-recovery-key")
     .update(master)
     .digest();
   return Array.from(
@@ -46,14 +46,14 @@ function checksum(master: Uint8Array): string {
 
 export function formatRecoveryKey(master: Uint8Array): string {
   const characters = toBase32(master) + checksum(master);
-  return `ENVLY-${characters.match(/.{4}/g)!.join("-")}`;
+  return `POCKET-${characters.match(/.{4}/g)!.join("-")}`;
 }
 
 export function parseRecoveryKey(input: string): Uint8Array {
   const characters = input
     .trim()
     .toUpperCase()
-    .replace(/^ENVLY/, "")
+    .replace(/^POCKET/, "")
     .replace(/[\s-]/g, "")
     .replace(/O/g, "0")
     .replace(/[IL]/g, "1");
@@ -61,13 +61,13 @@ export function parseRecoveryKey(input: string): Uint8Array {
     characters.length === BODY_LENGTH + CHECKSUM_LENGTH &&
     [...characters].every((character) => ALPHABET.includes(character));
   if (!valid)
-    throw new EnvlyError(
+    throw new PocketError(
       "That is not a complete recovery key.",
-      "It starts with ENVLY- and has 9 groups of 4 characters."
+      "It starts with POCKET- and has 9 groups of 4 characters."
     );
   const master = fromBase32(characters.slice(0, BODY_LENGTH));
   if (checksum(master) !== characters.slice(BODY_LENGTH)) {
-    throw new EnvlyError(
+    throw new PocketError(
       "That recovery key has a typo in it.",
       "Copy it again from where you saved it."
     );

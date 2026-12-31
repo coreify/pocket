@@ -1,5 +1,5 @@
 import { parseDotenv } from "./dotenv";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import type { LocalFiles, Variables } from "../types";
 
 export interface Selection {
@@ -40,7 +40,7 @@ export function selectVariables(
       .find((names) => names.length > 0) ?? [];
   if (paths.length === 0) {
     const known = [...files.keys()].join(", ");
-    throw new EnvlyError(
+    throw new PocketError(
       `No matching env file was found${file ? ` for ${file}` : ""}.`,
       known ? `Choose one with --file: ${known}` : "Create a .env file first."
     );

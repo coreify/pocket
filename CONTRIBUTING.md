@@ -1,6 +1,6 @@
-# Contribute to Envly
+# Contribute to Pocket
 
-Found a bug? Open an [issue](https://github.com/coreify/envly/issues) with the command you ran, what you got and what you expected. Never include your recovery key or the contents of an env file.
+Found a bug? Open an [issue](https://github.com/coreify/pocket/issues) with the command you ran, what you got and what you expected. Never include your recovery key or the contents of an env file.
 
 ## Set up
 
@@ -34,4 +34,4 @@ The rclone test runs when rclone is installed, and is skipped otherwise.
 - Add a test for what you changed.
 - Add a line to `CHANGELOG.md` when users will notice the change.
 - Files saved by an older version must stay readable.
-- Set `ENVLY_HOME` to a temporary folder and `ENVLY_KEY_STORE=file` when you try commands by hand, so your own vault stays untouched.
+- Set `POCKET_HOME` to a temporary folder and `POCKET_KEY_STORE=file` when you try commands by hand, so your own vault stays untouched.

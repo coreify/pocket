@@ -1,6 +1,6 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { compareFiles } from "./changes";
-import { EnvlyError, StorageError } from "./errors";
+import { PocketError, StorageError } from "./errors";
 import { readLocalFiles } from "./project";
 import { pull, push, readLatest, refreshProject, savedCheckout } from "./sync";
 import type { Latest, LocalFiles, Session } from "../types";
@@ -42,9 +42,9 @@ export async function watchProject(
     latest = await readLatest(session);
     if (latest && latest.ref.id !== savedCheckout(session)?.base) {
       const result = await pull(session, false, async (paths) => {
-        throw new EnvlyError(
+        throw new PocketError(
           `${paths.join(", ")} changed here and on another device.`,
-          'Run "envly pull --force" to take theirs, or "envly push --force" to keep yours.'
+          'Run "pocket pull --force" to take theirs, or "pocket push --force" to keep yours.'
         );
       });
       if (result && result.written.length > 0) {

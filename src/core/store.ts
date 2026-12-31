@@ -31,8 +31,8 @@ class FolderStore implements Store {
   async check(): Promise<void> {
     if (!isFolder(this.location)) {
       throw new StorageError(
-        `Your envly storage is not available at ${this.location}.`,
-        'Check that your cloud drive app is running, or run "envly setup" to pick another place.'
+        `Your pocket storage is not available at ${this.location}.`,
+        'Check that your cloud drive app is running, or run "pocket setup" to pick another place.'
       );
     }
   }

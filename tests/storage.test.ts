@@ -6,7 +6,7 @@ import { detectStorage } from "../src/core/storage";
 
 describe("storage", () => {
   it("cloud folders are detected", () => {
-    const home = mkdtempSync(join(tmpdir(), "envly-home-"));
+    const home = mkdtempSync(join(tmpdir(), "pocket-home-"));
     try {
       mkdirSync(join(home, "Library/Mobile Documents/com~apple~CloudDocs"), {
         recursive: true

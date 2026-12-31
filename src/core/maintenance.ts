@@ -5,7 +5,7 @@ import {
   saveVaultConfig
 } from "./config";
 import { projectSlot } from "./crypto";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { removeMaster, saveMaster } from "./key-store";
 import { generateMaster } from "./recovery-key";
 import { mapLimited } from "./run-limited";
@@ -55,9 +55,9 @@ async function readSlot(
   const readable = snapshots.filter((snapshot) => snapshot !== undefined);
   if (readable.length === 0) return undefined;
   if (readable.length < refs.length) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Some saved versions of ${readable[0]!.project} are damaged, so nothing was changed.`,
-      'Run "envly history" in that project to find them, then "envly forget --keep" to drop old versions.'
+      'Run "pocket history" in that project to find them, then "pocket forget --keep" to drop old versions.'
     );
   }
   return { slot, refs, snapshots: readable };
@@ -133,17 +133,17 @@ export async function renameProject(
   const { home, vault, project, vaultProject } = session;
   const oldSlot = projectSlot(vault.master, oldId);
   if (oldSlot === vaultProject.slot) {
-    throw new EnvlyError(`This project is already called ${oldId}.`);
+    throw new PocketError(`This project is already called ${oldId}.`);
   }
   const contents = await readSlot(vault, oldSlot);
   if (!contents) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Nothing is saved under the name ${oldId}.`,
-      'Run "envly list" to see every saved project.'
+      'Run "pocket list" to see every saved project.'
     );
   }
   if ((await listSnapshots(vault.store, vaultProject.slot)).length > 0) {
-    throw new EnvlyError(
+    throw new PocketError(
       `${project.id} already has saved versions, so the two cannot be joined.`
     );
   }
@@ -168,11 +168,11 @@ export async function moveVault(
   location: string
 ): Promise<number> {
   if (location === vault.config.storage) {
-    throw new EnvlyError("Your vault is already stored there.");
+    throw new PocketError("Your vault is already stored there.");
   }
   const target = openStore(location, home);
   if (await findVault(target)) {
-    throw new EnvlyError(`There is already a vault in ${location}.`);
+    throw new PocketError(`There is already a vault in ${location}.`);
   }
   const paths: string[] = [];
   for (const slot of await listSlots(vault.store)) {
@@ -183,12 +183,12 @@ export async function moveVault(
   const files: StoredFiles = new Map();
   for (const path of paths) {
     const content = await vault.store.read(path);
-    if (!content) throw new EnvlyError(`${path} disappeared while copying.`);
+    if (!content) throw new PocketError(`${path} disappeared while copying.`);
     files.set(path, content);
   }
   await target.create(files);
   if (!(await target.holds(files))) {
-    throw new EnvlyError(
+    throw new PocketError(
       "Some versions were not copied correctly.",
       "Your original vault was not changed."
     );
@@ -207,9 +207,9 @@ export async function forgetProject(
   const slot = projectSlot(vault.master, projectId);
   const refs = await listSnapshots(vault.store, slot);
   if (refs.length === 0) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Nothing is saved under the name ${projectId}.`,
-      'Run "envly list" to see every saved project.'
+      'Run "pocket list" to see every saved project.'
     );
   }
   const removed = refs.slice(0, Math.max(refs.length - keep, 0));

@@ -6,7 +6,7 @@ import {
   readConfig,
   saveVaultConfig
 } from "../core/config";
-import { EnvlyError } from "../core/errors";
+import { PocketError } from "../core/errors";
 import { saveMaster } from "../core/key-store";
 import {
   formatRecoveryKey,
@@ -116,12 +116,12 @@ async function chooseVaultName(context: Context): Promise<string> {
 async function askRecoveryKey(vault: VaultFile): Promise<Uint8Array> {
   const check = (value: string) => {
     if (!unlocks(vault, parseRecoveryKey(value))) {
-      throw new EnvlyError("That recovery key is for a different vault.");
+      throw new PocketError("That recovery key is for a different vault.");
     }
   };
   const typed = answered(
     await prompts.password({
-      message: "Found an envly vault. Enter its recovery key",
+      message: "Found a pocket vault. Enter its recovery key",
       validate: (value) => validateWith(() => check(value ?? ""))
     })
   );
@@ -167,24 +167,24 @@ function describeLocation(location: KeyLocation, home: string): void {
 async function confirmFirstDevice(context: Context, storage: string) {
   if (context.options.new) return;
   if (!context.interactive) {
-    throw new EnvlyError(
+    throw new PocketError(
       `No vault was found in ${storage}.`,
       "Use --new on your first device. On other devices, wait for the folder to sync."
     );
   }
   const first = answered(
     await prompts.select({
-      message: "No envly vault was found there. Is this your first device?",
+      message: "No pocket vault was found there. Is this your first device?",
       options: [
         { value: true, label: "Yes, create a new vault" },
-        { value: false, label: "No, I already use envly on another device" }
+        { value: false, label: "No, I already use pocket on another device" }
       ]
     })
   );
   if (!first) {
-    throw new EnvlyError(
+    throw new PocketError(
       "Your vault has not reached this device yet.",
-      'Wait for your cloud drive to finish syncing the Envly folder, then run "envly setup" again.'
+      'Wait for your cloud drive to finish syncing the Pocket folder, then run "pocket setup" again.'
     );
   }
 }
@@ -192,10 +192,10 @@ async function confirmFirstDevice(context: Context, storage: string) {
 export const setup: Command = async (context) => {
   const { home, options, interactive } = context;
   if (options.vault) assertVaultName(options.vault);
-  prompts.intro("envly setup");
+  prompts.intro("pocket setup");
   const name = await chooseVaultName(context);
   if (!options.storage && !interactive) {
-    throw new EnvlyError(
+    throw new PocketError(
       "Choose a place with --storage <folder> when running without a terminal."
     );
   }
@@ -214,28 +214,28 @@ export const setup: Command = async (context) => {
 
   if (existing) {
     if (options.new) {
-      throw new EnvlyError(
+      throw new PocketError(
         `There is already a vault in ${storage}.`,
         "Run setup without --new to join it."
       );
     }
-    const provided = process.env.ENVLY_RECOVERY_KEY;
+    const provided = process.env.POCKET_RECOVERY_KEY;
     if (!provided && !interactive) {
-      throw new EnvlyError(
+      throw new PocketError(
         "This vault needs its recovery key.",
-        'Run "envly setup" in a terminal, or set ENVLY_RECOVERY_KEY.'
+        'Run "pocket setup" in a terminal, or set POCKET_RECOVERY_KEY.'
       );
     }
     const master = provided
       ? parseRecoveryKey(provided)
       : await askRecoveryKey(existing);
     if (!unlocks(existing, master)) {
-      throw new EnvlyError("That recovery key is for a different vault.");
+      throw new PocketError("That recovery key is for a different vault.");
     }
     describeLocation(await saveMaster(home, existing.id, master), home);
     saveVaultConfig(home, name, { vaultId: existing.id, storage, device });
     prompts.outro(
-      'This device is connected. Open a project and run "envly pull".'
+      'This device is connected. Open a project and run "pocket pull".'
     );
     return;
   }
@@ -246,7 +246,7 @@ export const setup: Command = async (context) => {
   const location = await saveMaster(home, vault.id, master);
   await storeVault(store, vault);
   if ((await findVault(store))?.id !== vault.id) {
-    throw new EnvlyError(
+    throw new PocketError(
       `The new vault could not be read back from ${storage}.`,
       "Check that this place can be written to, then try again."
     );
@@ -255,5 +255,5 @@ export const setup: Command = async (context) => {
   prompts.log.success(`Vault created in ${storage}`);
   describeLocation(location, home);
   await presentRecoveryKey(master, interactive);
-  prompts.outro('Ready. Open a project and run "envly push".');
+  prompts.outro('Ready. Open a project and run "pocket push".');
 };

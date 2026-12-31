@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
-import { EnvlyError, StorageError } from "./errors";
+import { PocketError, StorageError } from "./errors";
 import { readJson, writeAtomic, writeJson } from "./files";
 import { runProcess } from "./process";
 import type { RemoteDetails, Store, StoredFiles } from "../types";
@@ -98,7 +98,7 @@ export class RcloneStore implements Store {
       if (seconds === undefined) {
         throw new StorageError(
           `${this.target} is limiting requests and did not recover.`,
-          'Wait a few minutes. If this keeps happening, run "envly doctor".'
+          'Wait a few minutes. If this keeps happening, run "pocket doctor".'
         );
       }
       process.stderr.write(
@@ -319,13 +319,13 @@ export function assertUsableRemote(
   details: RemoteDetails | undefined
 ): void {
   if (details?.readOnly) {
-    throw new EnvlyError(
-      `The rclone remote ${name} is read-only, so envly cannot save there.`,
-      "Create another remote for envly with the drive.file scope."
+    throw new PocketError(
+      `The rclone remote ${name} is read-only, so pocket cannot save there.`,
+      "Create another remote for pocket with the drive.file scope."
     );
   }
   if (details?.signedOut) {
-    throw new EnvlyError(
+    throw new PocketError(
       `The rclone remote ${name} is not signed in.`,
       `Run "rclone config reconnect ${name}:" and try again.`
     );

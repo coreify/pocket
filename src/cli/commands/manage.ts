@@ -7,7 +7,7 @@ import {
   rotateKey
 } from "../../core/maintenance";
 import { findVaultConfig, requireConfig } from "../../core/config";
-import { EnvlyError } from "../../core/errors";
+import { PocketError } from "../../core/errors";
 import { findProject, nameProject } from "../../core/project";
 import { formatRecoveryKey } from "../../core/recovery-key";
 import { resolveStorage } from "../../core/storage";
@@ -32,7 +32,7 @@ export const rename: Command = async (context) => {
   const old = requireArgument(
     context,
     "Say what the project was called before.",
-    "envly rename github.com/you/old-name"
+    "pocket rename github.com/you/old-name"
   );
   const session = await openSession(context);
   const versions = await renameProject(session, old);
@@ -101,7 +101,7 @@ export const move: Command = async (context) => {
   const place = requireArgument(
     context,
     "Say where to move your vault.",
-    "envly move ~/Dropbox"
+    "pocket move ~/Dropbox"
   );
   const location = resolveStorage(place);
   const vault = await openVault(context);
@@ -112,7 +112,7 @@ export const move: Command = async (context) => {
   const versions = await moveVault(context.home, vault, location);
   console.log(`Copied ${versions} saved versions to ${location}.`);
   console.log(
-    `Run "envly setup" on your other devices to use the new place. The old copy is still in ${vault.config.storage}.`
+    `Run "pocket setup" on your other devices to use the new place. The old copy is still in ${vault.config.storage}.`
   );
 };
 
@@ -139,7 +139,7 @@ export const rotate: Command = async (context) => {
 
 export const recoveryKey: Command = async (context) => {
   if (!context.interactive) {
-    throw new EnvlyError("The recovery key is only shown in a terminal.");
+    throw new PocketError("The recovery key is only shown in a terminal.");
   }
   const { master } = await openVault(context);
   await confirmAction(

@@ -1,10 +1,10 @@
 {
-  "name": "@coreify/envly",
+  "name": "@coreify/pocket",
   "version": "0.1.0",
   "description": "Keep .env files in sync between your devices, encrypted, through the cloud drive you already use.",
   "type": "module",
   "bin": {
-    "envly": "./dist/cli.js"
+    "pocket": "./dist/cli.js"
   },
   "exports": {
     "./package.json": "./package.json"
@@ -34,11 +34,11 @@
   "author": "Coreify",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/coreify/envly.git"
+    "url": "git+https://github.com/coreify/pocket.git"
   },
-  "homepage": "https://envly.js.org",
+  "homepage": "https://pocket.js.org",
   "bugs": {
-    "url": "https://github.com/coreify/envly/issues"
+    "url": "https://github.com/coreify/pocket/issues"
   },
   "publishConfig": {
     "access": "public"

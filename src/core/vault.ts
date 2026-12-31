@@ -7,7 +7,7 @@ import {
   seal,
   vaultCheck
 } from "./crypto";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { mapLimited } from "./run-limited";
 import type {
   OpenProject,
@@ -19,8 +19,8 @@ import type {
 } from "../types";
 
 export const VAULT_PATH = "vault.json";
-const SNAPSHOT_NAME = /^(\d{6})-[0-9a-f]{12}\.envly$/;
-const PLACEHOLDER_NAME = /^\.\d{6}-[0-9a-f]{12}\.envly\.icloud$/;
+const SNAPSHOT_NAME = /^(\d{6})-[0-9a-f]{12}\.pocket$/;
+const PLACEHOLDER_NAME = /^\.\d{6}-[0-9a-f]{12}\.pocket\.icloud$/;
 const SLOT_NAME = /^[0-9a-f]{32}$/;
 export const PARALLEL_READS = 8;
 
@@ -28,7 +28,7 @@ function parseVault(content: Buffer): VaultFile {
   try {
     return JSON.parse(content.toString()) as VaultFile;
   } catch {
-    throw new EnvlyError(
+    throw new PocketError(
       "The vault file in your storage is not readable.",
       "Let your cloud drive finish syncing and try again."
     );
@@ -40,8 +40,8 @@ export async function findVault(store: Store): Promise<VaultFile | undefined> {
   if (!content) {
     const names = await store.list("");
     if (names.includes("projects") || names.includes(".vault.json.icloud")) {
-      throw new EnvlyError(
-        "This folder holds envly data, but its vault file has not synced yet.",
+      throw new PocketError(
+        "This folder holds pocket data, but its vault file has not synced yet.",
         "Let your cloud drive finish syncing and try again."
       );
     }
@@ -53,9 +53,9 @@ export async function findVault(store: Store): Promise<VaultFile | undefined> {
     !/^[0-9a-f-]{36}$/.test(vault.id) ||
     typeof vault.check !== "string"
   ) {
-    throw new EnvlyError(
-      "This vault was made by a newer version of envly, or is damaged.",
-      'Update with "npm install -g @coreify/envly".'
+    throw new PocketError(
+      "This vault was made by a newer version of pocket, or is damaged.",
+      'Update with "npm install -g @coreify/pocket".'
     );
   }
   return vault;
@@ -68,15 +68,15 @@ export async function assertCurrentVault(
   await store.check();
   const vault = await findVault(store);
   if (!vault) {
-    throw new EnvlyError(
+    throw new PocketError(
       `There is no vault in ${store.location} any more.`,
       "Let your cloud drive finish syncing and try again."
     );
   }
   if (vault.id !== vaultId) {
-    throw new EnvlyError(
+    throw new PocketError(
       "The recovery key of this vault was changed on another device.",
-      'Run "envly setup" and enter the new recovery key.'
+      'Run "pocket setup" and enter the new recovery key.'
     );
   }
 }
@@ -118,7 +118,7 @@ export function slotFolder(slot: string): string {
 }
 
 export function snapshotPath(slot: string, id: string): string {
-  return `projects/${slot}/${id}.envly`;
+  return `projects/${slot}/${id}.pocket`;
 }
 
 export async function listSnapshots(
@@ -127,7 +127,7 @@ export async function listSnapshots(
 ): Promise<SnapshotRef[]> {
   const names = await store.list(`projects/${slot}`);
   if (names.some((name) => PLACEHOLDER_NAME.test(name))) {
-    throw new EnvlyError(
+    throw new PocketError(
       "Some saved versions are still in iCloud and not on this device.",
       `In Finder, right-click ${store.location} and choose "Keep Downloaded", then try again.`
     );
@@ -136,7 +136,7 @@ export async function listSnapshots(
     .flatMap((name) => {
       const match = SNAPSHOT_NAME.exec(name);
       return match
-        ? [{ id: name.slice(0, -".envly".length), version: Number(match[1]) }]
+        ? [{ id: name.slice(0, -".pocket".length), version: Number(match[1]) }]
         : [];
     })
     .sort(
@@ -152,7 +152,7 @@ export async function readSnapshot(
 ): Promise<Snapshot> {
   const sealed = await store.read(snapshotPath(project.slot, ref.id));
   if (!sealed) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Saved version ${ref.version} is no longer in your storage.`
     );
   }

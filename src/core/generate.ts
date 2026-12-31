@@ -1,5 +1,5 @@
 import { formatValue, parseDotenv } from "./dotenv";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import type { ExportFormat, Variables } from "../types";
 
 const SHELL_NAME = /^[A-Za-z_]\w*$/;
@@ -14,14 +14,14 @@ export const EXPORT_FORMATS: ExportFormat[] = [
 
 function toShell([name, value]: [string, string]): string {
   if (!SHELL_NAME.test(name)) {
-    throw new EnvlyError(`${name} is not a valid shell variable name.`);
+    throw new PocketError(`${name} is not a valid shell variable name.`);
   }
   return `export ${name}='${value.replaceAll("'", "'\\''")}'`;
 }
 
 function toDocker([name, value]: [string, string]): string {
   if (/[\r\n]/.test(value)) {
-    throw new EnvlyError(
+    throw new PocketError(
       `${name} has more than one line, which Docker env files do not support.`
     );
   }

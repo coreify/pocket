@@ -9,7 +9,7 @@ const START_FAILURES: Record<string, number> = {
   ENOENT: NOT_FOUND,
   EACCES: 126
 };
-export const ENVLY_FAILURE = 125;
+export const POCKET_FAILURE = 125;
 
 export interface Masker {
   write(text: string): string;
@@ -73,7 +73,7 @@ export function runCommand(
 ): Promise<number> {
   const [program, ...args] = command;
   const environment = { ...Object.fromEntries(variables), ...process.env };
-  delete environment.ENVLY_RECOVERY_KEY;
+  delete environment.POCKET_RECOVERY_KEY;
   return new Promise((resolve, reject) => {
     const child = spawn(program!, args, {
       env: environment,

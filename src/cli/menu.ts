@@ -22,7 +22,7 @@ async function describeProject(context: Context): Promise<string> {
 
 export async function chooseCommand(context: Context): Promise<string> {
   if (!readConfig(context.home)) return "setup";
-  prompts.intro("envly");
+  prompts.intro("pocket");
   prompts.log.info(await describeProject(context));
   return answered(
     await prompts.select({

@@ -4,7 +4,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import manifest from "../package.json";
 
-const cli = fileURLToPath(new URL(`../${manifest.bin.envly}`, import.meta.url));
+const cli = fileURLToPath(
+  new URL(`../${manifest.bin.pocket}`, import.meta.url)
+);
 
 describe("built package", () => {
   it("runs as a command and reports the package version", () => {

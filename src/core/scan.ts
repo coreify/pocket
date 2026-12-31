@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parseDotenv } from "./dotenv";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { git } from "./project";
 import type { Leak, LocalFiles } from "../types";
 
@@ -20,7 +20,7 @@ const KNOWN_TOKENS: [string, RegExp][] = [
   ["npm token", /\bnpm_[A-Za-z0-9]{36}\b/],
   ["Slack token", /\bxox[abprs]-[\w-]{10,}/],
   ["Stripe live key", /\b[rs]k_live_[A-Za-z0-9]{16,}/],
-  ["envly recovery key", /\bENVLY(?:-[0-9A-Z]{4}){9}\b/]
+  ["pocket recovery key", /\bPOCKET(?:-[0-9A-Z]{4}){9}\b/]
 ];
 
 function collectSecrets(sources: LocalFiles[]): Map<string, string> {
@@ -82,7 +82,7 @@ export function scanProject(
     ? git(root, ["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"])
     : git(root, ["ls-files", "-z"]);
   if (listing === undefined) {
-    throw new EnvlyError("envly scan works inside a git repository.");
+    throw new PocketError("pocket scan works inside a git repository.");
   }
   const secrets = collectSecrets(sources);
   const paths = listing

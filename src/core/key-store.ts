@@ -2,12 +2,12 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { encodeIdentity } from "./crypto";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { writeAtomic } from "./files";
 import { formatRecoveryKey, parseRecoveryKey } from "./recovery-key";
 import type { KeyLocation } from "../types";
 
-const SERVICE = "envly";
+const SERVICE = "pocket";
 const SHARE_IDENTITY = "share-identity";
 
 function keyFile(home: string, account: string): string {
@@ -15,7 +15,7 @@ function keyFile(home: string, account: string): string {
 }
 
 function usesKeychain(): boolean {
-  return process.env.ENVLY_KEY_STORE !== "file";
+  return process.env.POCKET_KEY_STORE !== "file";
 }
 
 async function keychainEntry(account: string) {
@@ -73,9 +73,9 @@ export async function loadMaster(
 ): Promise<Uint8Array> {
   const stored = await loadSecret(home, vaultId);
   if (!stored) {
-    throw new EnvlyError(
-      "This device could not read its envly key.",
-      'Unlock your keychain, or run "envly setup" and enter your recovery key.'
+    throw new PocketError(
+      "This device could not read its pocket key.",
+      'Unlock your keychain, or run "pocket setup" and enter your recovery key.'
     );
   }
   return parseRecoveryKey(stored);

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readConfig } from "../../core/config";
 import { parseDotenv } from "../../core/dotenv";
-import { EnvlyError } from "../../core/errors";
+import { PocketError } from "../../core/errors";
 import { writeAtomic } from "../../core/files";
 import { extendExample, generateTypes } from "../../core/generate";
 import { installHook } from "../../core/hook";
@@ -48,9 +48,9 @@ function namesInFolder(context: Context): Set<string> {
     if (inside) for (const name of parseDotenv(content).keys()) names.add(name);
   }
   if (names.size === 0) {
-    throw new EnvlyError(
+    throw new PocketError(
       "There are no env files in this folder.",
-      'Run "envly pull" to bring them here.'
+      'Run "pocket pull" to bring them here.'
     );
   }
   return names;
@@ -59,9 +59,9 @@ function namesInFolder(context: Context): Set<string> {
 export const check: Command = async (context) => {
   const path = findExample(context.cwd);
   if (!path) {
-    throw new EnvlyError(
+    throw new PocketError(
       "There is no .env.example in this folder.",
-      'Run "envly example" to make one.'
+      'Run "pocket example" to make one.'
     );
   }
   const wanted = [...parseDotenv(readFileSync(path)).keys()];
@@ -125,7 +125,7 @@ export const scan: Command = async (context) => {
 
 export const hook: Command = async (context) => {
   const path = installHook(locateRoot(context.cwd));
-  console.log(`envly now scans for secrets before every commit: ${path}`);
+  console.log(`pocket now scans for secrets before every commit: ${path}`);
 };
 
 export const doctor: Command = async (context) => {
@@ -180,10 +180,10 @@ export const doctor: Command = async (context) => {
       report(
         status.latest !== undefined && status.changes.length === 0,
         !status.latest
-          ? 'Nothing is saved yet. Run "envly push"'
+          ? 'Nothing is saved yet. Run "pocket push"'
           : status.changes.length === 0
             ? `This folder matches version ${status.latest.ref.version}`
-            : `This folder differs from version ${status.latest.ref.version}. Run "envly status"`
+            : `This folder differs from version ${status.latest.ref.version}. Run "pocket status"`
       );
       if (status.latest && status.latest.rivals > 0) {
         report(false, "Two devices saved the newest version at the same time");

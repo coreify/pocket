@@ -1,5 +1,5 @@
 import { parseArgs } from "node:util";
-import { EnvlyError } from "../core/errors";
+import { PocketError } from "../core/errors";
 
 const OPTIONS = {
   note: { type: "string", short: "m", default: "" },
@@ -54,7 +54,7 @@ export function readArguments(argv: string[]): Arguments {
     };
   } catch (error) {
     const [message = ""] = (error as Error).message.split(". ");
-    throw new EnvlyError(message, 'Run "envly --help" to see every option.');
+    throw new PocketError(message, 'Run "pocket --help" to see every option.');
   }
 }
 
@@ -65,7 +65,7 @@ export function readNumber(
 ): number {
   const number = Number(value);
   if (!Number.isFinite(number) || value.trim() === "" || number < minimum) {
-    throw new EnvlyError(`${option} must be a number of at least ${minimum}.`);
+    throw new PocketError(`${option} must be a number of at least ${minimum}.`);
   }
   return number;
 }

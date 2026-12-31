@@ -3,7 +3,7 @@ import { hostname } from "node:os";
 import { basename, resolve } from "node:path";
 import * as prompts from "@clack/prompts";
 import { parseDotenv } from "../../core/dotenv";
-import { EnvlyError } from "../../core/errors";
+import { PocketError } from "../../core/errors";
 import { writeOnce } from "../../core/files";
 import { loadShareIdentity } from "../../core/key-store";
 import {
@@ -47,7 +47,7 @@ export const share: Command = async (context) => {
     ? new Map([...files].filter(([path]) => path === file))
     : files;
   if (chosen.size === 0) {
-    throw new EnvlyError(
+    throw new PocketError(
       file ? `${file} is not here.` : "There are no env files to share here.",
       files.size > 0
         ? `Choose from: ${[...files.keys()].join(", ")}`
@@ -55,9 +55,9 @@ export const share: Command = async (context) => {
     );
   }
   const name = basename(project.id).replace(/[^\w.-]+/g, "-") || "project";
-  const target = resolve(context.cwd, out ?? `${name}.envly-share`);
+  const target = resolve(context.cwd, out ?? `${name}.pocket-share`);
   if (existsSync(target)) {
-    throw new EnvlyError(
+    throw new PocketError(
       `${target} already exists.`,
       "Delete it, or choose another place with --out."
     );
@@ -75,7 +75,7 @@ export const share: Command = async (context) => {
     console.log(`Passphrase: ${passphrase}`);
     console.log("Send the file one way and the passphrase another way.");
   }
-  console.log(`They run: npx @coreify/envly accept ${basename(target)}`);
+  console.log(`They run: npx @coreify/pocket accept ${basename(target)}`);
 };
 
 function assertSameProject(cwd: string, project: string): string | undefined {
@@ -91,10 +91,10 @@ export const accept: Command = async (context) => {
   const path = requireArgument(
     context,
     "Say which file to open.",
-    "envly accept app.envly-share"
+    "pocket accept app.pocket-share"
   );
   const target = resolve(context.cwd, path);
-  if (!existsSync(target)) throw new EnvlyError(`${target} does not exist.`);
+  if (!existsSync(target)) throw new PocketError(`${target} does not exist.`);
   const sealed = readFileSync(target, "utf8");
   const bundle = await openBundle(
     sealed,

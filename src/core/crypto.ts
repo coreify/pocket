@@ -1,13 +1,13 @@
 import { createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 import { bech32 } from "@scure/base";
 import { Decrypter, Encrypter, identityToRecipient } from "age-encryption";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import type { ProjectKeys } from "../types";
 
-const HEADER = "envly/1";
+const HEADER = "pocket/1";
 
 function derive(master: Uint8Array, purpose: string): Uint8Array {
-  return new Uint8Array(hkdfSync("sha256", master, "envly/v1", purpose, 32));
+  return new Uint8Array(hkdfSync("sha256", master, "pocket/v1", purpose, 32));
 }
 
 export function encodeIdentity(secret: Uint8Array): string {
@@ -77,16 +77,16 @@ export async function open(
     .toString("utf8")
     .split(" ");
   if (version !== HEADER || !tag) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Saved version ${context} is not readable.`,
       "It may still be downloading. Let your cloud drive finish syncing and try again."
     );
   }
   const ciphertext = new Uint8Array(buffer.subarray(headerEnd + 1));
   if (!sameHash(tag, authenticate(keys, context, ciphertext))) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Saved version ${context} is damaged or was changed by someone without your key.`,
-      'Run "envly history" and restore an earlier version.'
+      'Run "pocket history" and restore an earlier version.'
     );
   }
   const decrypter = new Decrypter();

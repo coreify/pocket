@@ -8,7 +8,7 @@ import {
 } from "./config";
 import { compareFiles } from "./changes";
 import { keyedHash } from "./crypto";
-import { EnvlyError } from "./errors";
+import { PocketError } from "./errors";
 import { readLocalFiles, readTarget, writeTargets } from "./project";
 import { mapLimited } from "./run-limited";
 import {
@@ -76,7 +76,7 @@ async function readVerified(
     snapshot.version !== ref.version ||
     snapshot.project !== session.project.id
   ) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Saved version ${ref.version} does not belong to this project.`
     );
   }
@@ -92,7 +92,7 @@ export async function readLatest(
   const ref = refs.at(-1);
   const seen = readNewestSeen(home, vault.config.vaultId, vaultProject.slot);
   if (!allowOlder && (ref?.version ?? 0) < seen) {
-    throw new EnvlyError(
+    throw new PocketError(
       `This device has seen version ${seen}, but your storage only has ${ref ? `version ${ref.version}` : "nothing"}.`,
       "Let your cloud drive finish syncing. If newer versions were really removed, use --force."
     );
@@ -221,11 +221,11 @@ export async function push(
   const latest = await readLatest(session, options.force);
   const { files: local, committed } = readLocalFiles(session.project.root);
   if (local.size === 0) {
-    throw new EnvlyError(
+    throw new PocketError(
       "There are no env files to push here.",
       latest
-        ? 'Run "envly pull" to bring back the saved ones.'
-        : "envly looks for .env and .env.* files that are not committed to git."
+        ? 'Run "pocket pull" to bring back the saved ones.'
+        : "pocket looks for .env and .env.* files that are not committed to git."
     );
   }
   const saved: LocalFiles = latest?.files ?? new Map();
@@ -252,9 +252,9 @@ export async function push(
     !options.force &&
     savedCheckout(session)?.base !== latest.ref.id
   ) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Version ${latest.ref.version} was saved from ${latest.snapshot.device} and is not in this folder yet.`,
-      'Run "envly pull" first, or "envly push --force" to save yours on top. Older versions stay in history.'
+      'Run "pocket pull" first, or "pocket push --force" to save yours on top. Older versions stay in history.'
     );
   }
   const version = await saveVersion(session, latest, next, options.note);
@@ -284,10 +284,10 @@ export async function applyFiles(
   return [...pending.keys()];
 }
 
-function nothingSaved(session: Session): EnvlyError {
-  return new EnvlyError(
+function nothingSaved(session: Session): PocketError {
+  return new PocketError(
     `Nothing is saved yet for ${session.project.id}.`,
-    'Run "envly push" on the device that has the env files.'
+    'Run "pocket push" on the device that has the env files.'
   );
 }
 
@@ -340,13 +340,13 @@ export async function findVersion(
   );
   const [ref] = matches;
   if (!ref) {
-    throw new EnvlyError(
+    throw new PocketError(
       `There is no saved version ${wanted}.`,
-      'Run "envly history" to see them all.'
+      'Run "pocket history" to see them all.'
     );
   }
   if (matches.length > 1) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Two devices saved a version ${wanted}.`,
       `Choose one by its full id: ${matches.map((match) => match.id).join(" or ")}`
     );

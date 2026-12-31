@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import * as prompts from "@clack/prompts";
-import { envlyHome } from "../core/config";
-import { EnvlyError } from "../core/errors";
-import { ENVLY_FAILURE } from "../core/run";
+import { pocketHome } from "../core/config";
+import { PocketError } from "../core/errors";
+import { POCKET_FAILURE } from "../core/run";
 import { version } from "../../package.json";
 import { readArguments } from "./arguments";
 import * as checks from "./commands/checks";
@@ -58,7 +58,7 @@ async function main(): Promise<number | void> {
   const parsed = readArguments(process.argv.slice(2));
   const context: Context = {
     ...parsed,
-    home: envlyHome(),
+    home: pocketHome(),
     cwd: process.cwd(),
     interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY)
   };
@@ -73,9 +73,9 @@ async function main(): Promise<number | void> {
   const name = parsed.command ?? (await chooseCommand(context));
   const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
   if (!command) {
-    throw new EnvlyError(
-      `"${name}" is not an envly command.`,
-      'Run "envly --help" to see them all.'
+    throw new PocketError(
+      `"${name}" is not a pocket command.`,
+      'Run "pocket --help" to see them all.'
     );
   }
   return command(context);
@@ -86,11 +86,11 @@ try {
 } catch (error) {
   if (error instanceof Cancelled) {
     prompts.cancel("Cancelled.");
-  } else if (error instanceof EnvlyError) {
+  } else if (error instanceof PocketError) {
     console.error(error.message);
     if (error.hint) console.error(error.hint);
   } else {
     console.error(`Unexpected error: ${(error as Error).message}`);
   }
-  process.exitCode = process.argv[2] === "run" ? ENVLY_FAILURE : 1;
+  process.exitCode = process.argv[2] === "run" ? POCKET_FAILURE : 1;
 }

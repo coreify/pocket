@@ -16,7 +16,7 @@ import { CLI, createFolder, Device, storedFiles } from "./helpers";
 
 const GOOGLE_LIMIT =
   "googleapi: Error 403: User Rate Limit Exceeded. Rate of requests for user exceed configured project quota, userRateLimitExceeded";
-const RECOVERY_KEY = /ENVLY(-[0-9A-Z]{4}){9}/;
+const RECOVERY_KEY = /POCKET(-[0-9A-Z]{4}){9}/;
 
 function findRclone(): string | undefined {
   if (process.platform === "win32") return undefined;
@@ -62,7 +62,7 @@ exec "${rclone}" "$@"
     settings,
     one: new Device(base, "one", undefined, settings),
     two: new Device(base, "two", undefined, settings),
-    vault: join(remote, "Apps", "Envly"),
+    vault: join(remote, "Apps", "Pocket"),
     limitNext: (calls: number) => writeFileSync(files.limit, String(calls)),
     loseNextReply: () => writeFileSync(files.lost, ""),
     async count(work: () => Promise<unknown>): Promise<number> {
@@ -98,7 +98,7 @@ describe.skipIf(!rclone)("rclone storage", { concurrent: true }, () => {
   it("does everything a folder does", async (context) => {
     const { one, two, vault } = createRemote(context);
     const key = RECOVERY_KEY.exec(await one.ok(...SETUP, "--new"))![0];
-    const joined = await two.run(SETUP, { ENVLY_RECOVERY_KEY: key });
+    const joined = await two.run(SETUP, { POCKET_RECOVERY_KEY: key });
     expect(joined.code, joined.output).toBe(0);
     for (const value of ["1", "2"]) {
       one.write(".env", `A=${value}\n`);
@@ -112,7 +112,7 @@ describe.skipIf(!rclone)("rclone storage", { concurrent: true }, () => {
     const next = RECOVERY_KEY.exec(await one.ok("rotate", "--yes"))![0];
     expect(await one.ok("history")).toMatch(/^2 .*\n1 .*\n$/);
     await two.fails(/changed on another device/, "pull", "--force");
-    await two.run(SETUP, { ENVLY_RECOVERY_KEY: next });
+    await two.run(SETUP, { POCKET_RECOVERY_KEY: next });
     await two.ok("pull", "--force");
     await one.ok("move", "rclone:box:Other", "--yes");
     expect(await one.ok("history")).toMatch(/^2 .*\n1 .*\n$/);

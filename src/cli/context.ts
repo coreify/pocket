@@ -2,7 +2,7 @@ import { text } from "node:stream/consumers";
 import * as prompts from "@clack/prompts";
 import { findVaultConfig, requireConfig } from "../core/config";
 import { selectVariables } from "../core/environment";
-import { EnvlyError, StorageError } from "../core/errors";
+import { PocketError, StorageError } from "../core/errors";
 import { loadMaster } from "../core/key-store";
 import {
   findNamedFolder,
@@ -91,7 +91,7 @@ async function openReadOnlySession(context: Context): Promise<Session> {
   const { store } = session.vault;
   if (context.options.offline) {
     if (!store.useLastListing(folder)) {
-      throw new EnvlyError(
+      throw new PocketError(
         "This project has no offline copy on this device yet.",
         "Run the command once without --offline."
       );
@@ -119,7 +119,7 @@ export async function confirmOverwrite(
   if (context.options.force) return true;
   const list = paths.join(", ");
   if (!context.interactive) {
-    throw new EnvlyError(
+    throw new PocketError(
       `These files have changes you have not pushed: ${list}`,
       "Push them first, or use --force to overwrite them."
     );
@@ -138,7 +138,7 @@ export async function confirmAction(
 ): Promise<void> {
   if (context.options.yes) return;
   if (!context.interactive) {
-    throw new EnvlyError(
+    throw new PocketError(
       `${message.replace(/\?$/, "")} needs your confirmation.`,
       "Run it in a terminal, or add --yes."
     );
@@ -165,7 +165,7 @@ export function requireArgument(
   example: string
 ): string {
   const [value] = context.args;
-  if (!value) throw new EnvlyError(message, `For example: ${example}`);
+  if (!value) throw new PocketError(message, `For example: ${example}`);
   return value;
 }
 
@@ -191,9 +191,9 @@ async function loadFiles(
   const session = await openReadOnlySession(context);
   const latest = await readLatest(session, context.options.offline);
   if (!latest) {
-    throw new EnvlyError(
+    throw new PocketError(
       `Nothing is saved yet for ${session.project.id}.`,
-      'Run "envly push" first, or add --local to use the files in this folder.'
+      'Run "pocket push" first, or add --local to use the files in this folder.'
     );
   }
   return {
