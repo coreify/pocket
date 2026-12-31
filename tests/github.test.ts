@@ -99,6 +99,43 @@ describe.concurrent("repository storage", () => {
     expect(files()).toHaveLength(5);
   });
 
+  it.skipIf(isWindows)(
+    "copes when another device pushes between two steps",
+    async (context) => {
+      const { base, one, two } = await connectTwo(context);
+      one.write(".env", "A=1\n");
+      await one.ok("push");
+      await two.ok("pull");
+      two.write(".env", "A=2\n");
+      await two.ok("push");
+      two.write(".env", "A=3\n");
+      const bin = join(base, "slow");
+      mkdirSync(bin);
+      const git = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
+      writeFileSync(
+        join(bin, "git"),
+        `#!/bin/sh
+case " $* " in
+  *" ls-remote "*)
+    "${git}" "$@"
+    if mkdir "${base}/interrupted" 2>/dev/null; then
+      cd "${two.folder}" && PATH="${process.env.PATH}" POCKET_HOME="${two.home}" "${process.execPath}" "${CLI}" push >/dev/null 2>&1
+    fi
+    exit 0 ;;
+esac
+exec "${git}" "$@"
+`
+      );
+      chmodSync(join(bin, "git"), 0o755);
+      const result = await one.run(["pull"], {
+        PATH: `${bin}${delimiter}${process.env.PATH}`
+      });
+      expect(existsSync(join(base, "interrupted"))).toBe(true);
+      expect(result.code, result.output).toBe(0);
+      expect(one.read(".env")).toBe("A=3\n");
+    }
+  );
+
   it("takes turns when one device runs several commands", async (context) => {
     const { base, one, files } = await connectTwo(context);
     const others = ["x", "y", "z"].map((name) => {

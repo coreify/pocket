@@ -88,7 +88,7 @@ export class GitStore implements Store {
       await this.git("init", "--quiet");
     }
     const listed = await this.git("ls-remote", "--", this.url, BRANCH);
-    const latest = listed.split(/\s/)[0] ?? "";
+    let latest = listed.split(/\s/)[0] ?? "";
     if (!latest) {
       this.clearFiles();
     } else {
@@ -98,6 +98,7 @@ export class GitStore implements Store {
           ...["fetch", "--quiet", "--depth=1", "--no-tags"],
           ...["--", this.url, `+${BRANCH}:${LATEST}`]
         );
+        latest = await this.git("rev-parse", LATEST);
       }
       await this.git("read-tree", "--reset", "-u", latest);
       await this.git("clean", "--quiet", "-fdx");
