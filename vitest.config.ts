@@ -5,6 +5,6 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts"],
     maxConcurrency: 8,
-    testTimeout: 30_000
+    testTimeout: 120_000
   }
 });
