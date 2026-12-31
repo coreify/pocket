@@ -5,7 +5,7 @@
 # Pocket
 
 Your `.env` files, on every device.<br>
-Encrypted on your computer and synced through your own cloud drive. No account, no server.
+Encrypted on your computer, kept in your own GitHub or cloud drive. No new account, no server.
 
 [![npm](https://img.shields.io/npm/v/@coreify/pocket?color=9a6b00&labelColor=1b1503)](https://www.npmjs.com/package/@coreify/pocket)
 [![CI](https://img.shields.io/github/actions/workflow/status/coreify/pocket/ci.yml?branch=main&label=tests&labelColor=1b1503)](https://github.com/coreify/pocket/actions/workflows/ci.yml)
@@ -22,7 +22,7 @@ npm install -g @coreify/pocket
 pocket setup
 ```
 
-Setup asks where to keep your files, such as iCloud Drive or Google Drive, and gives you a recovery key. Save the key in your password manager.
+Choose where to keep your files: a private GitHub repository, iCloud Drive, Google Drive, Dropbox or OneDrive. Then Pocket gives you a recovery key. Save the key in your password manager.
 
 Then, in any project:
 
@@ -30,7 +30,7 @@ Then, in any project:
 pocket push
 ```
 
-On another computer, run `pocket setup` with the same drive and key, and bring the files back:
+On another computer, run `pocket setup` with the same place and key, and bring the files back:
 
 ```bash
 pocket pull
@@ -52,7 +52,7 @@ Run `pocket` for a menu, or `pocket --help` for every command.
 
 ## Is it safe?
 
-- Files are encrypted with [age](https://age-encryption.org) before they leave your computer. Your cloud drive cannot read them, not even their names.
+- Files are encrypted with [age](https://age-encryption.org) before they leave your computer. GitHub or your cloud drive cannot read them, not even their names.
 - The key stays on your devices. **If you lose the key and all your devices, nobody can open your files.**
 - Pocket has not had an independent security audit yet.
 

@@ -16,7 +16,6 @@ import {
   listSnapshots,
   openProject,
   PARALLEL_READS,
-  prefetchSnapshots,
   readSnapshot,
   slotFolder,
   writeSnapshot
@@ -320,7 +319,6 @@ export async function getHistory(session: Session): Promise<HistoryEntry[]> {
     session.vaultProject.slot
   );
   if (refs.length === 0) throw nothingSaved(session);
-  await prefetchSnapshots(session.vault.store, session.vaultProject.slot, refs);
   return mapLimited(refs.reverse(), PARALLEL_READS, async (ref) => ({
     ...ref,
     snapshot: await readVerified(session, ref).catch(() => undefined)

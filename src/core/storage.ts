@@ -2,8 +2,8 @@ import { existsSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { PocketError } from "./errors";
-import { RCLONE_PREFIX } from "./rclone";
-import { isFolder } from "./store";
+import { isFolder } from "./folder-store";
+import { GIT_PREFIX, isGit } from "./git-store";
 import type { StorageOption } from "../types";
 
 const FOLDER = "Pocket";
@@ -57,24 +57,20 @@ export function detectStorage(
   return candidates.filter((option) => isFolder(option.path));
 }
 
-function resolveRemote(input: string): string {
-  const remote = input.slice(RCLONE_PREFIX.length);
-  const match = /^([^-:\s][^:]*:)(.*)$/.exec(remote);
-  if (!match) {
+const GIT_ADDRESS = /^(https:\/\/|ssh:\/\/|file:\/\/|[\w.-]+@[\w.-]+:)\S+$/;
+
+function resolveRepository(location: string): string {
+  if (!GIT_ADDRESS.test(location.slice(GIT_PREFIX.length))) {
     throw new PocketError(
-      "That is not an rclone remote.",
-      "Use rclone:<remote>:<folder>, for example rclone:gdrive:Apps"
+      "That is not a git address.",
+      "Use git:<address>, for example git:git@gitlab.com:you/pocket-vault.git"
     );
   }
-  const folder = match[2]!.replace(/\/+$/, "");
-  const inside = folder === FOLDER || folder.endsWith(`/${FOLDER}`);
-  const path = inside ? folder : folder ? `${folder}/${FOLDER}` : FOLDER;
-  return `${RCLONE_PREFIX}${match[1]}${path}`;
+  return location;
 }
 
 export function resolveStorage(input: string): string {
-  if (input.trim().startsWith(RCLONE_PREFIX))
-    return resolveRemote(input.trim());
+  if (isGit(input.trim())) return resolveRepository(input.trim());
   const expanded = input.trim().replace(/^~(?=$|[\\/])/, homedir());
   const path = resolve(expanded);
   const storage = basename(path) === FOLDER ? path : join(path, FOLDER);

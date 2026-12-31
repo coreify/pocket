@@ -33,8 +33,7 @@ export function answered<T>(answer: T): Exclude<T, symbol> {
 
 async function unlockVault(
   context: Context,
-  projectId: string | undefined,
-  quick: boolean
+  projectId: string | undefined
 ): Promise<OpenVault> {
   const config = requireConfig(context.home);
   const remembered =
@@ -46,7 +45,7 @@ async function unlockVault(
   return {
     name,
     config: vault,
-    store: openStore(vault.storage, context.home, quick),
+    store: openStore(vault.storage, context.home),
     master: await loadMaster(context.home, vault.vaultId)
   };
 }
@@ -55,7 +54,7 @@ export async function openVault(
   context: Context,
   projectId?: string
 ): Promise<OpenVault> {
-  const vault = await unlockVault(context, projectId, false);
+  const vault = await unlockVault(context, projectId);
   await assertCurrentVault(vault.store, vault.config.vaultId);
   return vault;
 }
@@ -69,24 +68,21 @@ async function connectSession(session: Session): Promise<void> {
   }
 }
 
-async function createSession(
-  context: Context,
-  quick: boolean
-): Promise<Session> {
+async function createSession(context: Context): Promise<Session> {
   requireConfig(context.home);
   const project = findProject(context.cwd);
-  const vault = await unlockVault(context, project.id, quick);
+  const vault = await unlockVault(context, project.id);
   return startSession(context.home, vault, project);
 }
 
 export async function openSession(context: Context): Promise<Session> {
-  const session = await createSession(context, false);
+  const session = await createSession(context);
   await connectSession(session);
   return session;
 }
 
 async function openReadOnlySession(context: Context): Promise<Session> {
-  const session = await createSession(context, true);
+  const session = await createSession(context);
   const folder = slotFolder(session.vaultProject.slot);
   const { store } = session.vault;
   if (context.options.offline) {

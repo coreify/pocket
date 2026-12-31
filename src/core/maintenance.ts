@@ -18,7 +18,6 @@ import {
   openProject,
   openSlot,
   PARALLEL_READS,
-  prefetchSnapshots,
   readSnapshot,
   removeSnapshots,
   sealSnapshot,
@@ -48,7 +47,6 @@ async function readSlot(
 ): Promise<SlotContents | undefined> {
   const refs = await listSnapshots(vault.store, slot);
   const project = openSlot(vault.master, slot);
-  await prefetchSnapshots(vault.store, slot, refs);
   const snapshots = await mapLimited(refs, PARALLEL_READS, (ref) =>
     readSnapshot(vault.store, project, ref).catch(() => undefined)
   );
@@ -179,7 +177,6 @@ export async function moveVault(
     const refs = await listSnapshots(vault.store, slot);
     paths.push(...refs.map((ref) => snapshotPath(slot, ref.id)));
   }
-  await vault.store.prefetch(paths);
   const files: StoredFiles = new Map();
   for (const path of paths) {
     const content = await vault.store.read(path);

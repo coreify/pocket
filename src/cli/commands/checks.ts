@@ -14,11 +14,6 @@ import {
   locateRoot,
   readLocalFiles
 } from "../../core/project";
-import {
-  describeRemotes,
-  describeSharedClient,
-  remoteName
-} from "../../core/rclone";
 import { scanProject } from "../../core/scan";
 import { getStatus, readLatest, startSession } from "../../core/sync";
 import { loadVariables, openSession, openVault } from "../context";
@@ -148,14 +143,6 @@ export const doctor: Command = async (context) => {
   const vault = await attempt(() => openVault(context, project?.id));
   if (vault) {
     report(true, `Vault "${vault.name}" opens at ${vault.store.location}`);
-    if (vault.store.remote) {
-      const name = remoteName(vault.store.location);
-      const shared = (await describeRemotes()).get(name)?.sharedClient ?? false;
-      report(
-        !shared,
-        shared ? describeSharedClient(name) : `${name} uses its own sign-in`
-      );
-    }
   }
   if (project) {
     const { files, committed } = readLocalFiles(project.root);

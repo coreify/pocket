@@ -15,19 +15,17 @@ npm run ci
 
 ## Where things are
 
-| Path                                              | Contents                                                   |
-| ------------------------------------------------- | ---------------------------------------------------------- |
-| `src/cli/commands`                                | One file for each group of commands                        |
-| `src/cli/setup.ts`                                | The setup prompts                                          |
-| `src/core/crypto.ts`, `src/core/recovery-key.ts`  | Keys and encryption                                        |
-| `src/core/vault.ts`, `src/core/store.ts`          | How versions are stored, in a folder or through rclone     |
-| `src/core/sync.ts`                                | Push, pull, status, history and restore                    |
-| `src/core/maintenance.ts`                         | Rotate, rename, move and forget                            |
-| `src/core/dotenv.ts`                              | Reads and edits env files                                  |
-| `src/core/project.ts`                             | Finds projects and env files, and writes them safely       |
-| `tests/devices.test.ts`, `tests/features.test.ts` | Run the built command as separate devices sharing a folder |
-
-The rclone test runs when rclone is installed, and is skipped otherwise.
+| Path                                                                      | Contents                                                   |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `src/cli/commands`                                                        | One file for each group of commands                        |
+| `src/cli/setup.ts`                                                        | The setup prompts                                          |
+| `src/core/crypto.ts`, `src/core/recovery-key.ts`                          | Keys and encryption                                        |
+| `src/core/vault.ts`, `src/core/git-store.ts`                              | How versions are stored, in a folder or a repository       |
+| `src/core/sync.ts`                                                        | Push, pull, status, history and restore                    |
+| `src/core/maintenance.ts`                                                 | Rotate, rename, move and forget                            |
+| `src/core/dotenv.ts`                                                      | Reads and edits env files                                  |
+| `src/core/project.ts`                                                     | Finds projects and env files, and writes them safely       |
+| `tests/devices.test.ts`, `tests/features.test.ts`, `tests/github.test.ts` | Run the built command as separate devices sharing a folder |
 
 ## Before you open a pull request
 

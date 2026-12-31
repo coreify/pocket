@@ -10,6 +10,7 @@ export interface ProcessResult {
 export interface ProcessOptions {
   cwd?: string;
   input?: Uint8Array | string;
+  env?: NodeJS.ProcessEnv;
 }
 
 export function runProcess(
@@ -20,6 +21,7 @@ export function runProcess(
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, {
       cwd: options.cwd,
+      env: { ...process.env, ...options.env },
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true
     });

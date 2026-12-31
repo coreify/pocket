@@ -25,20 +25,12 @@ export interface Store {
   useLastListing(folder: string): boolean;
   list(folder: string): Promise<string[]>;
   read(path: string): Promise<Buffer | undefined>;
-  prefetch(paths: string[]): Promise<void>;
   write(path: string, content: Uint8Array): Promise<void>;
   create(files: StoredFiles): Promise<void>;
   holds(files: StoredFiles): Promise<boolean>;
   remove(paths: string[]): Promise<void>;
   removeFolder(folder: string): Promise<void>;
   clearCache(): void;
-}
-
-export interface RemoteDetails {
-  type: string;
-  readOnly: boolean;
-  signedOut: boolean;
-  sharedClient: boolean;
 }
 
 export interface Project {

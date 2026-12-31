@@ -187,14 +187,6 @@ export async function writeSnapshot(
   return { id, version: snapshot.version };
 }
 
-export function prefetchSnapshots(
-  store: Store,
-  slot: string,
-  refs: SnapshotRef[]
-): Promise<void> {
-  return store.prefetch(refs.map((ref) => snapshotPath(slot, ref.id)));
-}
-
 export async function removeSnapshots(
   store: Store,
   slot: string,
@@ -215,9 +207,6 @@ export async function listProjects(
     const ref = (await listSnapshots(store, slot)).at(-1);
     if (ref) found.push({ slot, ref });
   }
-  await store.prefetch(
-    found.map(({ slot, ref }) => snapshotPath(slot, ref.id))
-  );
   const newest = await mapLimited(found, PARALLEL_READS, ({ slot, ref }) =>
     readSnapshot(store, openSlot(master, slot), ref).catch(() => null)
   );
