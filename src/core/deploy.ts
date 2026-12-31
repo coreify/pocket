@@ -1,4 +1,4 @@
-import { PocketError } from "./errors";
+import { PocketError, StorageError } from "./errors";
 import { runProcess } from "./process";
 import { mapLimited } from "./run-limited";
 import type { DeployTarget, Variables } from "../types";
@@ -73,13 +73,27 @@ function hideValue(text: string, value: string): string {
   return value ? text.replaceAll(value, "[hidden]") : text;
 }
 
+async function sendInput(
+  command: string,
+  args: string[],
+  cwd: string,
+  input: string
+): Promise<{ code: number; stderr: string }> {
+  try {
+    return await runProcess(command, args, { cwd, input });
+  } catch (error) {
+    if (!(error instanceof StorageError)) throw error;
+    return { code: 1, stderr: error.message };
+  }
+}
+
 async function sendOne(
   command: string,
   args: string[],
   cwd: string,
   value: string
 ): Promise<string | undefined> {
-  const result = await runProcess(command, args, { cwd, input: value });
+  const result = await sendInput(command, args, cwd, value);
   if (result.code === 0) return undefined;
   const lines = result.stderr.trim().split("\n");
   return hideValue(lines.at(-1) || `exit code ${result.code}`, value);
@@ -98,7 +112,7 @@ export async function deployVariables(
     const args = ["secret", "bulk"];
     if (environment) args.push("--env", environment);
     const input = JSON.stringify(Object.fromEntries(variables));
-    const result = await runProcess(command, args, { cwd, input });
+    const result = await sendInput(command, args, cwd, input);
     if (result.code === 0) return { sent: names, failed: [] };
     const reason = [...variables.values()].reduce(
       hideValue,

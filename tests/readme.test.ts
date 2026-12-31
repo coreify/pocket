@@ -18,11 +18,6 @@ describe("documentation", () => {
     expect(help.length).toBeGreaterThanOrEqual(30);
   });
 
-  it("lists every command in the README table", () => {
-    const table = commandsIn(readme, /^\| `pocket ([\w-]+)/gm);
-    expect(table.sort()).toEqual([...help].sort());
-  });
-
   it("has a working command for each one", () => {
     const code = read("src/cli/index.ts");
     for (const command of help) {

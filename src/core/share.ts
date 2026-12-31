@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { stripVTControlCharacters } from "node:util";
 import {
   armor,
   Decrypter,
@@ -11,6 +12,11 @@ import type { LocalFiles, SharedBundle } from "../types";
 
 const LETTERS = "abcdefghjkmnpqrstvwxyz0123456789";
 const PASSPHRASE_GROUPS = 4;
+const UNPRINTABLE = /[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu;
+
+function printable(text: string): string {
+  return stripVTControlCharacters(String(text)).replace(UNPRINTABLE, "");
+}
 
 export function createPassphrase(): string {
   const characters = Array.from(
@@ -93,11 +99,18 @@ export async function openBundle(
   const valid =
     bundle.format === 1 &&
     Array.isArray(bundle.files) &&
-    bundle.files.every((file) => isEnvPath(file.path));
+    bundle.files.every(
+      ({ path }) => isEnvPath(path) && path === printable(path)
+    );
   if (!valid) {
     throw new PocketError(
       "This shared file has contents pocket does not accept."
     );
   }
-  return bundle;
+  return {
+    ...bundle,
+    project: printable(bundle.project),
+    from: printable(bundle.from),
+    note: printable(bundle.note)
+  };
 }

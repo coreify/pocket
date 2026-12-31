@@ -1,7 +1,7 @@
 {
   "name": "@coreify/pocket",
   "version": "0.1.0",
-  "description": "Keep .env files in sync between your devices, encrypted, through the cloud drive you already use.",
+  "description": "Keep .env files in sync between your devices, encrypted, in your own GitHub or cloud drive.",
   "type": "module",
   "bin": {
     "pocket": "./dist/cli.js"
@@ -16,7 +16,7 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "build": "tsup",
@@ -25,7 +25,7 @@
     "lint": "eslint .",
     "ci": "npm run lint && npm run typecheck && npm test",
     "test": "npm run build && vitest run",
-    "test:unit": "vitest run --exclude tests/devices.test.ts --exclude tests/features.test.ts --exclude tests/rclone.test.ts --exclude tests/dist.test.ts",
+    "test:unit": "vitest run --exclude tests/devices.test.ts --exclude tests/features.test.ts --exclude tests/github.test.ts --exclude tests/dist.test.ts",
     "test:watch": "vitest",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
     "prepack": "npm run build"
@@ -52,7 +52,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/cross-spawn": "^6.0.6",
     "@types/node": "^25.9.1",
     "eslint": "^10.17.0",
     "globals": "^17.6.0",
@@ -71,6 +70,7 @@
     "secrets",
     "encryption",
     "age",
+    "github",
     "icloud",
     "google-drive",
     "dropbox",

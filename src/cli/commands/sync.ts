@@ -44,7 +44,7 @@ export const push: Command = async (context) => {
   const result = await pushFiles(session, { force, prune, note });
   rememberVault(context, session);
   console.log(
-    result.changes.length > 0
+    result.saved
       ? `Saved version ${result.version} of ${session.project.id}`
       : `Nothing new to push. Version ${result.version} is current.`
   );

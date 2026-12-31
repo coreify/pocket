@@ -1,4 +1,4 @@
-export const HELP = `pocket - your .env files on every device, encrypted, through your own cloud drive
+export const HELP = `pocket - your .env files on every device, encrypted, in your own GitHub or cloud drive
 
 Sync
   pocket setup                Connect this device to your storage
@@ -42,7 +42,7 @@ Manage
   pocket forget [project]     Delete a project's saved versions
   pocket vaults               List the vaults on this device
   pocket disconnect [vault]   Remove a vault from this device
-  pocket move <storage>       Copy your vault to another folder or remote
+  pocket move <storage>       Copy your vault to another folder or repository
   pocket rotate               Replace the recovery key and encrypt everything again
   pocket recovery-key         Show your recovery key again
 
@@ -54,14 +54,14 @@ Options
       --file <path>           Use exactly this env file
       --local                 Use the files in this folder instead of the saved ones
       --vault <name>          Choose a vault, for example one you share with a team
-      --storage <place>       Folder, or rclone:<remote>:<folder>, for setup
+      --storage <place>       Folder, github, or git:<address>, for setup
       --new                   Create a new vault during setup
       --prune                 On push, drop saved files that no longer exist here
       --keep <number>         On forget, keep this many of the newest versions
       --days <number>         Age for stale, 90 by default
       --format <name>         Format for export
       --out <path>            Where share writes its file
-      --only <names>          On run, pass just these variables, split by commas
+      --only <names>          On run and deploy, use just these variables, split by commas
       --offline               On run and export, use the last copy on this device
       --saved                 On get, set and unset, change the saved version directly
       --delete                On disconnect, also delete everything saved in the vault

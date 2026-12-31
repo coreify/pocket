@@ -10,7 +10,6 @@ import { findVaultConfig, requireConfig } from "../../core/config";
 import { PocketError } from "../../core/errors";
 import { findProject, nameProject } from "../../core/project";
 import { formatRecoveryKey } from "../../core/recovery-key";
-import { resolveStorage } from "../../core/storage";
 import { readNumber } from "../arguments";
 import {
   confirmAction,
@@ -18,6 +17,7 @@ import {
   openVault,
   requireArgument
 } from "../context";
+import { chooseLocation } from "../github";
 import { presentRecoveryKey } from "../setup";
 import type { Command } from "../context";
 
@@ -103,8 +103,8 @@ export const move: Command = async (context) => {
     "Say where to move your vault.",
     "pocket move ~/Dropbox"
   );
-  const location = resolveStorage(place);
   const vault = await openVault(context);
+  const location = await chooseLocation(context, place, vault.name);
   await confirmAction(
     context,
     `Copy your vault to ${location} and use it there?`

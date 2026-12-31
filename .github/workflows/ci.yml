@@ -8,14 +8,48 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tested: ${{ steps.tested.outputs.tested }}
+
+    steps:
+      - name: Look for a pull request that tested this code
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tested=false
+
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            api="repos/$GITHUB_REPOSITORY"
+            tree=$(gh api "$api/commits/$GITHUB_SHA" --jq .commit.tree.sha)
+
+            for head in $(gh api "$api/commits/$GITHUB_SHA/pulls" --jq '.[] | select(.merged_at) | .head.sha'); do
+              head_tree=$(gh api "$api/commits/$head" --jq .commit.tree.sha)
+              passed=$(gh api "$api/actions/workflows/ci.yml/runs?head_sha=$head&event=pull_request&status=success" --jq .total_count)
+
+              if [ "$head_tree" = "$tree" ] && [ "$passed" -gt 0 ]; then
+                tested=true
+              fi
+            done
+          fi
+
+          echo "tested=$tested" | tee -a "$GITHUB_OUTPUT"
+
   verify:
+    needs: check
+    if: needs.check.outputs.tested != 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:

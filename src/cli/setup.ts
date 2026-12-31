@@ -13,17 +13,12 @@ import {
   generateMaster,
   parseRecoveryKey
 } from "../core/recovery-key";
+import { isGit } from "../core/git-store";
 import { detectStorage, resolveStorage } from "../core/storage";
-import {
-  assertUsableRemote,
-  describeRemotes,
-  describeSharedClient,
-  RCLONE_PREFIX,
-  remoteName
-} from "../core/rclone";
 import { openStore } from "../core/store";
 import { findVault, newVault, storeVault, unlocks } from "../core/vault";
 import { answered } from "./context";
+import { chooseLocation } from "./github";
 import type { Command, Context } from "./context";
 import type { KeyLocation, VaultFile } from "../types";
 
@@ -36,9 +31,8 @@ function validateWith(check: () => unknown): string | undefined {
   }
 }
 
-async function chooseStorage(): Promise<string> {
+async function chooseStorage(context: Context, vault: string): Promise<string> {
   const folders = detectStorage();
-  const remotes = await describeRemotes();
   const choice = answered(
     await prompts.select({
       message: "Where should your encrypted env files live?",
@@ -48,13 +42,11 @@ async function chooseStorage(): Promise<string> {
           label: option.label,
           hint: option.path
         })),
-        ...[...remotes]
-          .filter(([, details]) => !details.readOnly && !details.signedOut)
-          .map(([name]) => ({
-            value: `${RCLONE_PREFIX}${name}:`,
-            label: `rclone remote ${name}`,
-            hint: "no desktop app needed"
-          })),
+        {
+          value: "github",
+          label: "GitHub",
+          hint: "a private repository, no app needed"
+        },
         {
           value: "",
           label: "Another folder",
@@ -63,7 +55,7 @@ async function chooseStorage(): Promise<string> {
       ]
     })
   );
-  if (choice) return resolveStorage(choice);
+  if (choice) return chooseLocation(context, choice, vault);
   const typed = answered(
     await prompts.text({
       message: "Folder path",
@@ -200,15 +192,10 @@ export const setup: Command = async (context) => {
     );
   }
   const storage = options.storage
-    ? resolveStorage(options.storage)
-    : await chooseStorage();
+    ? await chooseLocation(context, options.storage, name)
+    : await chooseStorage(context, name);
   const store = openStore(storage, home);
-  if (store.remote) {
-    const name = remoteName(storage);
-    const details = (await describeRemotes()).get(name);
-    assertUsableRemote(name, details);
-    if (details?.sharedClient) prompts.log.warn(describeSharedClient(name));
-  }
+  if (isGit(storage)) await store.refresh();
   const existing = await findVault(store);
   const device = hostname().replace(/\.local$/, "") || "unknown device";
 

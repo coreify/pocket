@@ -100,7 +100,14 @@ export class Device {
 
 export function createFolder({ onTestFinished }: TestContext): string {
   const base = realpathSync(mkdtempSync(join(tmpdir(), "pocket-test-")));
-  onTestFinished(() => rmSync(base, { recursive: true, force: true }));
+  onTestFinished(() =>
+    rmSync(base, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100
+    })
+  );
   return base;
 }
 
