@@ -365,6 +365,15 @@ describe.concurrent("features", () => {
         { args: ["env", "add", "A", ...flags], input: "shared-value" },
         { args: ["env", "add", "B", ...flags], input: "prod" }
       ]);
+      const one = ["deploy", "vercel", "-e", "production", "--yes", "--only"];
+      await laptop.run([...one, "A"], vercel);
+      await laptop.fails(/at least one variable/, ...one, "");
+      await laptop.fails(/not saved: NOPE/, ...one, "A,NOPE");
+      expect(readCalls(base, "vercel").map(({ args }) => args[2])).toEqual([
+        "A",
+        "A",
+        "B"
+      ]);
       await laptop.run(["deploy", "github", "--yes"], fakeCommand(base, "gh"));
       expect(readCalls(base, "gh")[0]).toEqual({
         args: ["secret", "set", "A"],

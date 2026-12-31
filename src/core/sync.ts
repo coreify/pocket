@@ -82,6 +82,61 @@ async function readVerified(
   return snapshot;
 }
 
+async function findReadable(
+  session: Session,
+  refs: SnapshotRef[]
+): Promise<Latest | undefined> {
+  for (const ref of [...refs].reverse()) {
+    const snapshot = await readVerified(session, ref).catch(() => undefined);
+    if (snapshot) return describeLatest(ref, snapshot, refs);
+  }
+  return undefined;
+}
+
+function describeLatest(
+  ref: SnapshotRef,
+  snapshot: Snapshot,
+  refs: SnapshotRef[]
+): Latest {
+  return {
+    ref,
+    snapshot,
+    files: decodeFiles(snapshot),
+    rivals: refs.filter((other) => other.version === ref.version).length - 1
+  };
+}
+
+async function readNewest(
+  session: Session,
+  ref: SnapshotRef,
+  refs: SnapshotRef[]
+): Promise<Snapshot> {
+  try {
+    return await readVerified(session, ref);
+  } catch (error) {
+    const older = await findReadable(session, refs);
+    const advice = older
+      ? `run "pocket restore ${older.ref.version}", then "pocket push --force"`
+      : 'run "pocket push --force" on a device that has the env files';
+    throw new PocketError(
+      (error as Error).message,
+      `Let your cloud drive finish syncing and try again. If that does not help, ${advice}.`
+    );
+  }
+}
+
+async function readUsable(
+  session: Session
+): Promise<{ latest: Latest | undefined; damaged: boolean }> {
+  const { vault, home, vaultProject } = session;
+  const refs = await listSnapshots(vault.store, vaultProject.slot);
+  const newest = refs.at(-1);
+  if (!newest) return { latest: undefined, damaged: false };
+  const latest = await findReadable(session, refs);
+  saveNewestSeen(home, vault.config.vaultId, vaultProject.slot, newest.version);
+  return { latest, damaged: latest?.ref.id !== newest.id };
+}
+
 export async function readLatest(
   session: Session,
   allowOlder = false
@@ -97,14 +152,9 @@ export async function readLatest(
     );
   }
   if (!ref) return undefined;
-  const snapshot = await readVerified(session, ref);
+  const snapshot = await readNewest(session, ref, refs);
   saveNewestSeen(home, vault.config.vaultId, vaultProject.slot, ref.version);
-  return {
-    ref,
-    snapshot,
-    files: decodeFiles(snapshot),
-    rivals: refs.filter((other) => other.version === ref.version).length - 1
-  };
+  return describeLatest(ref, snapshot, refs);
 }
 
 function rememberSync(session: Session, base: string, files: LocalFiles): void {
@@ -217,7 +267,9 @@ export async function push(
   session: Session,
   options: PushOptions
 ): Promise<PushResult> {
-  const latest = await readLatest(session, options.force);
+  const { latest, damaged } = options.force
+    ? await readUsable(session)
+    : { latest: await readLatest(session), damaged: false };
   const { files: local, committed } = readLocalFiles(session.project.root);
   if (local.size === 0) {
     throw new PocketError(
@@ -236,10 +288,11 @@ export async function push(
     ...kept.map((path): [string, Buffer] => [path, saved.get(path)!])
   ]);
   const changes = compareFiles(saved, next);
-  if (latest && changes.length === 0) {
+  if (latest && !damaged && changes.length === 0) {
     rememberSync(session, latest.ref.id, next);
     return {
       version: latest.ref.version,
+      saved: false,
       changes,
       kept,
       paths: [...local.keys()],
@@ -257,10 +310,17 @@ export async function push(
     );
   }
   const version = await saveVersion(session, latest, next, options.note);
-  return { version, changes, kept, paths: [...local.keys()], committed };
+  return {
+    version,
+    saved: true,
+    changes,
+    kept,
+    paths: [...local.keys()],
+    committed
+  };
 }
 
-export async function applyFiles(
+async function applyFiles(
   session: Session,
   files: LocalFiles,
   base: string,

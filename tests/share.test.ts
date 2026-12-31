@@ -40,6 +40,28 @@ describe("shared files", () => {
     ).rejects.toThrow(/could not be opened/);
   });
 
+  it("cannot send codes that change what the terminal shows", async () => {
+    const passphrase = createPassphrase();
+    const hostile = {
+      ...bundle,
+      project: "app\u001b[2J",
+      from: "\u001b[31mfriend\u202e",
+      note: "hi\r\u0007 there \u{1f468}\u200d\u{1f4bb}"
+    };
+    const opened = await openBundle(await sealBundle(hostile, { passphrase }), {
+      passphrase
+    });
+    expect(opened.project).toBe("app");
+    expect(opened.from).toBe("friend");
+    expect(opened.note).toBe("hi there \u{1f468}\u200d\u{1f4bb}");
+    const files = [{ path: "\u001b[2J/.env", content: "" }];
+    await expect(
+      openBundle(await sealBundle({ ...bundle, files }, { passphrase }), {
+        passphrase
+      })
+    ).rejects.toThrow(/does not accept/);
+  });
+
   it("refuses files that would write outside the project", async () => {
     const recipientIdentity = encodeIdentity(randomBytes(32));
     const recipient = await getShareId(recipientIdentity);

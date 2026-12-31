@@ -61,7 +61,7 @@ Options
       --days <number>         Age for stale, 90 by default
       --format <name>         Format for export
       --out <path>            Where share writes its file
-      --only <names>          On run, pass just these variables, split by commas
+      --only <names>          On run and deploy, use just these variables, split by commas
       --offline               On run and export, use the last copy on this device
       --saved                 On get, set and unset, change the saved version directly
       --delete                On disconnect, also delete everything saved in the vault

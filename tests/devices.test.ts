@@ -14,6 +14,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { connect, Device, storedFiles } from "./helpers";
 
+function isVersion(path: string): boolean {
+  return path.endsWith(".pocket");
+}
+
 describe.concurrent("two devices", () => {
   it("env files move to a second device and storage reveals nothing", async (context) => {
     const { laptop, desktop, storage } = await connect(context);
@@ -154,6 +158,41 @@ describe.concurrent("two devices", () => {
     expect(desktop.read(".env")).toBe("A=1\n");
   });
 
+  it("a damaged version never costs a good one", async (context) => {
+    const { laptop, desktop, storage } = await connect(context);
+    laptop.write(".env.local", "LOCAL=1\n");
+    for (const value of ["1", "2", "3"]) {
+      laptop.write(".env", `A=${value}\n`);
+      await laptop.ok("push");
+    }
+    const versions = () => storedFiles(storage).filter(isVersion).sort();
+    const damage = (path: string) =>
+      writeFileSync(join(storage, path), "garbage");
+    damage(versions().at(-1)!);
+    await laptop.fails(/restore 2".*push --force/, "pull");
+    expect(await laptop.ok("forget", "--keep", "1", "--yes")).toMatch(
+      /Deleted 1 saved version /
+    );
+    expect(await laptop.ok("history")).toMatch(/^3 .*unreadable\n2 .*\n$/);
+    rmSync(join(laptop.folder, ".env.local"));
+    await laptop.ok("restore", "2", "--force");
+    rmSync(join(laptop.folder, ".env.local"));
+    const saved = await laptop.ok("push", "--force");
+    expect(saved).toMatch(/Saved version 4/);
+    expect(saved).toMatch(
+      /Kept in your vault, though missing here: \.env\.local/
+    );
+    await desktop.ok("pull");
+    expect(desktop.read(".env")).toBe("A=2\n");
+    expect(desktop.read(".env.local")).toBe("LOCAL=1\n");
+    await laptop.ok("forget", "--keep", "1", "--yes");
+    expect(versions()).toHaveLength(1);
+    await laptop.ok("rotate", "--yes");
+    damage(versions()[0]!);
+    await laptop.fails(/nothing was deleted/, "forget", "--keep", "1", "--yes");
+    expect(versions()).toHaveLength(1);
+  });
+
   it("setup refuses wrong keys, half-synced folders and duplicate vaults", async (context) => {
     const { base, cloud, laptop, key, storage } = await connect(context);
     const phone = new Device(base, "phone");
@@ -207,6 +246,21 @@ describe.concurrent("two devices", () => {
     symlinkSync(join(base, "elsewhere"), join(loose.folder, ".env"));
     await loose.fails(/symbolic link/, "pull", "--force");
     expect(readFileSync(join(base, "elsewhere"), "utf8")).toBe("untouched");
+  });
+
+  it("options a command does not use are refused", async (context) => {
+    const { laptop } = await connect(context);
+    laptop.write(".env", "A=1\n");
+    laptop.write(".env.local", "B=1\n");
+    await laptop.fails(
+      /"pocket push" does not use --file/,
+      "push",
+      "--file",
+      ".env"
+    );
+    await laptop.fails(/"pocket pull" does not use --env/, "pull", "-e", "x");
+    await laptop.fails(/Nothing is saved yet/, "pull");
+    await laptop.ok("push", "--yes");
   });
 
   it("commands explain themselves", async (context) => {

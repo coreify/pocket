@@ -47,8 +47,18 @@ function chooseLocalFile(context: Context): { root: string; path: string } {
   return { root, path };
 }
 
-function pickVariables(variables: Variables, list: string): Variables {
-  const names = list.split(",").map((name) => name.trim());
+function pickVariables(
+  variables: Variables,
+  list: string | undefined
+): Variables {
+  if (list === undefined) return variables;
+  const names = list
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+  if (names.length === 0) {
+    throw new PocketError("Name at least one variable after --only.");
+  }
   const missing = names.filter((name) => !variables.has(name));
   if (missing.length > 0) {
     throw new PocketError(
@@ -94,9 +104,7 @@ export const run: Command = async (context) => {
     );
   }
   const { variables } = await loadVariables(context, true);
-  const chosen = context.options.only
-    ? pickVariables(variables, context.options.only)
-    : variables;
+  const chosen = pickVariables(variables, context.options.only);
   return runCommand(context.rest, chosen, context.options.mask);
 };
 
@@ -228,7 +236,10 @@ export const deploy: Command = async (context) => {
     ? { ...context, options: { ...context.options, env } }
     : context;
   const { variables, paths, source } = await loadVariables(chosen, false);
-  const { ready, skipped } = splitDeployable(target, variables);
+  const { ready, skipped } = splitDeployable(
+    target,
+    pickVariables(variables, context.options.only)
+  );
   if (ready.size === 0) throw new PocketError("There is nothing to send.");
   const place = env ? `${label} (${env})` : label;
   console.log(

@@ -55,7 +55,7 @@ async function readSlot(
   if (readable.length < refs.length) {
     throw new PocketError(
       `Some saved versions of ${readable[0]!.project} are damaged, so nothing was changed.`,
-      'Run "pocket history" in that project to find them, then "pocket forget --keep" to drop old versions.'
+      'Let your cloud drive finish syncing and try again. If that does not help, run "pocket push --force" in that project, then "pocket forget --keep 1".'
     );
   }
   return { slot, refs, snapshots: readable };
@@ -195,6 +195,31 @@ export async function moveVault(
   return paths.length;
 }
 
+async function findOldestKept(
+  vault: OpenVault,
+  slot: string,
+  refs: SnapshotRef[],
+  keep: number
+): Promise<number> {
+  const project = openSlot(vault.master, slot);
+  let readable = 0;
+  for (let index = refs.length - 1; index >= 0; index--) {
+    const snapshot = await readSnapshot(
+      vault.store,
+      project,
+      refs[index]!
+    ).catch(() => undefined);
+    if (snapshot && ++readable === keep) return index;
+  }
+  if (readable === 0) {
+    throw new PocketError(
+      "None of the saved versions can be read, so nothing was deleted.",
+      "Let your cloud drive finish syncing and try again. To delete them all, leave out --keep."
+    );
+  }
+  return 0;
+}
+
 export async function forgetProject(
   home: string,
   vault: OpenVault,
@@ -209,7 +234,10 @@ export async function forgetProject(
       'Run "pocket list" to see every saved project.'
     );
   }
-  const removed = refs.slice(0, Math.max(refs.length - keep, 0));
+  const removed =
+    keep === 0
+      ? refs
+      : refs.slice(0, await findOldestKept(vault, slot, refs, keep));
   await removeSnapshots(vault.store, slot, removed);
   if (keep === 0) clearSlotState(home, vault.config.vaultId, slot);
   return removed.length;

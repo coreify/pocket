@@ -4,7 +4,7 @@ import { pocketHome } from "../core/config";
 import { PocketError } from "../core/errors";
 import { POCKET_FAILURE } from "../core/run";
 import { version } from "../../package.json";
-import { readArguments } from "./arguments";
+import { assertOptions, isCommand, readArguments } from "./arguments";
 import * as checks from "./commands/checks";
 import * as manage from "./commands/manage";
 import * as sharing from "./commands/share";
@@ -14,9 +14,10 @@ import { Cancelled } from "./context";
 import { HELP } from "./help";
 import { chooseCommand } from "./menu";
 import { setup } from "./setup";
+import type { CommandName } from "./arguments";
 import type { Command, Context } from "./context";
 
-const COMMANDS: Record<string, Command> = {
+const COMMANDS: Record<CommandName, Command> = {
   setup,
   push: sync.push,
   pull: sync.pull,
@@ -71,14 +72,14 @@ async function main(): Promise<number | void> {
     return;
   }
   const name = parsed.command ?? (await chooseCommand(context));
-  const command = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : undefined;
-  if (!command) {
+  if (!isCommand(name)) {
     throw new PocketError(
       `"${name}" is not a pocket command.`,
       'Run "pocket --help" to see them all.'
     );
   }
-  return command(context);
+  assertOptions(name, parsed.given);
+  return COMMANDS[name](context);
 }
 
 try {

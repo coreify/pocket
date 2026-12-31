@@ -1,5 +1,5 @@
 import * as prompts from "@clack/prompts";
-import { PocketError } from "../core/errors";
+import { PocketError, StorageError } from "../core/errors";
 import { GIT_PREFIX } from "../core/git-store";
 import { runProcess } from "../core/process";
 import { resolveStorage } from "../core/storage";
@@ -13,7 +13,8 @@ async function gh(...args: string[]): Promise<string | undefined> {
   try {
     const { code, stdout } = await runProcess("gh", args);
     return code === 0 ? stdout.toString().trim() : undefined;
-  } catch {
+  } catch (error) {
+    if (error instanceof StorageError) throw error;
     return undefined;
   }
 }

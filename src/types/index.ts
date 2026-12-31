@@ -65,7 +65,7 @@ export interface VaultFile {
   check: string;
 }
 
-export interface SnapshotFile {
+interface SnapshotFile {
   path: string;
   content: string;
 }
@@ -121,6 +121,7 @@ export interface PushOptions {
 
 export interface PushResult {
   version: number;
+  saved: boolean;
   changes: FileChange[];
   kept: string[];
   paths: string[];

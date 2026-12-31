@@ -60,4 +60,4 @@ Run `pocket` for a menu, or `pocket --help` for every command.
 
 ## Good to know
 
-Pocket needs Node.js 22 or higher, on macOS, Windows or Linux. Found a bug? [Tell us](https://github.com/coreify/pocket/issues). Want to help? [Read this first](https://github.com/coreify/pocket/blob/main/CONTRIBUTING.md).
+Pocket needs Node.js 22.13 or higher, on macOS, Windows or Linux. Found a bug? [Tell us](https://github.com/coreify/pocket/issues). Want to help? [Read this first](https://github.com/coreify/pocket/blob/main/CONTRIBUTING.md).
