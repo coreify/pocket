@@ -1,0 +1,80 @@
+{
+  "name": "@coreify/envly",
+  "version": "0.1.0",
+  "description": "Keep .env files in sync between your devices, encrypted, through the cloud drive you already use.",
+  "type": "module",
+  "bin": {
+    "envly": "./dist/cli.js"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsup",
+    "build:watch": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "ci": "npm run lint && npm run typecheck && npm test",
+    "test": "npm run build && vitest run",
+    "test:unit": "vitest run --exclude tests/devices.test.ts --exclude tests/features.test.ts --exclude tests/rclone.test.ts --exclude tests/dist.test.ts",
+    "test:watch": "vitest",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
+    "prepack": "npm run build"
+  },
+  "license": "MIT",
+  "author": "Coreify",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/coreify/envly.git"
+  },
+  "homepage": "https://envly.js.org",
+  "bugs": {
+    "url": "https://github.com/coreify/envly/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@clack/prompts": "1.9.1",
+    "@napi-rs/keyring": "2.1.3",
+    "@scure/base": "^2.5.1",
+    "age-encryption": "0.4.0",
+    "cross-spawn": "8.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/cross-spawn": "^6.0.6",
+    "@types/node": "^25.9.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.6.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.8.3",
+    "terser": "^5.48.0",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^4.1.12"
+  },
+  "keywords": [
+    "env",
+    "dotenv",
+    "sync",
+    "secrets",
+    "encryption",
+    "age",
+    "icloud",
+    "google-drive",
+    "dropbox",
+    "cli",
+    "typescript"
+  ]
+}
