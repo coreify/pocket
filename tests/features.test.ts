@@ -333,7 +333,8 @@ describe.concurrent("features", () => {
     await vi.waitFor(() => expect(desktop.read(".env")).toBe("A=3\n"), wait);
     const closed = new Promise((done) => child.on("close", done));
     child.kill("SIGTERM");
-    if (!isWindows) expect(await closed).toBe(0);
+    const code = await closed;
+    if (!isWindows) expect(code).toBe(0);
   });
 
   it.skipIf(isWindows)(
